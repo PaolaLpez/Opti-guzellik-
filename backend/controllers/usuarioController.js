@@ -1,8 +1,20 @@
+/**
+ * @fileoverview Controlador administrativo de usuarios (empleados y administradores)
+ * para Óptica Güzellik. Gestiona consulta, alta con cifrado bcrypt, actualización con
+ * restablecimiento opcional de contraseña, activación/desactivación y eliminación
+ * garantizando que el sistema nunca quede sin al menos un administrador activo.
+ */
+
 const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 const { handleServerError } = require('../middleware/errorHandler');
 
-// Obtener todos los usuarios
+/**
+ * Obtiene el listado completo de usuarios registrados excluyendo el hash de contraseña.
+ *
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ */
 exports.getUsuarios = async (req, res) => {
   try {
     const usuarios = await User.find().select('-password');
@@ -12,7 +24,12 @@ exports.getUsuarios = async (req, res) => {
   }
 };
 
-// Obtener un usuario por ID
+/**
+ * Obtiene el perfil de un usuario por su ObjectId sin exponer el campo `password`.
+ *
+ * @param {import('express').Request} req - Parámetro `id`.
+ * @param {import('express').Response} res
+ */
 exports.getUsuarioById = async (req, res) => {
   try {
     const usuario = await User.findById(req.params.id).select('-password');
@@ -25,22 +42,25 @@ exports.getUsuarioById = async (req, res) => {
   }
 };
 
-// Crear usuario (empleado)
+/**
+ * Crea un nuevo usuario verificando unicidad de correo y cifrando su contraseña con bcrypt.
+ * Asigna el rol `empleado` por defecto si no se especifica y omite `password` en la respuesta.
+ *
+ * @param {import('express').Request} req - Cuerpo con `nombre`, `email`, `password`, `rol` y `telefono`.
+ * @param {import('express').Response} res
+ */
 exports.createUsuario = async (req, res) => {
   try {
     const { nombre, email, password, rol, telefono } = req.body;
     
-    // Verificar si el usuario ya existe
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({ message: 'El email ya está registrado' });
     }
     
-    // Encriptar contraseña
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
     
-    // Crear usuario
     const user = new User({
       nombre,
       email,
@@ -51,7 +71,6 @@ exports.createUsuario = async (req, res) => {
     
     await user.save();
     
-    // No enviar la contraseña en la respuesta
     const userResponse = user.toObject();
     delete userResponse.password;
     
@@ -61,21 +80,25 @@ exports.createUsuario = async (req, res) => {
   }
 };
 
-// Actualizar usuario
+/**
+ * Actualiza los datos de un usuario existente. Si el administrador envía `password`,
+ * se cifra con bcrypt para permitir restablecimiento manual (sin flujo por correo).
+ *
+ * @param {import('express').Request} req - Parámetro `id` y campos editables en `req.body`.
+ * @param {import('express').Response} res
+ */
 exports.updateUsuario = async (req, res) => {
   try {
     const { nombre, email, rol, telefono, activo, password } = req.body;
 
     const datosActualizar = { nombre, email, rol, telefono, activo };
 
-    // La contraseña es opcional en la edición: solo se toca si el admin
-    // decide restablecerla (no hay recuperación por correo en este sistema).
+    // La contraseña es opcional en la edición: solo se actualiza si el admin decide restablecerla.
     if (password) {
       const salt = await bcrypt.genSalt(10);
       datosActualizar.password = await bcrypt.hash(password, salt);
     }
 
-    // Buscar y actualizar
     const user = await User.findByIdAndUpdate(
       req.params.id,
       datosActualizar,
@@ -92,7 +115,14 @@ exports.updateUsuario = async (req, res) => {
   }
 };
 
-// Verifica que desactivar a este usuario no deje al sistema sin administradores activos
+/**
+ * Regla de seguridad operativa: impide que un administrador se elimine o desactive a sí mismo
+ * o deje al sistema sin al menos una cuenta con rol `admin` activa.
+ *
+ * @param {string} idObjetivo - ObjectId del usuario a modificar o eliminar.
+ * @param {import('express').Request} req - Petición autenticada con `req.userId`.
+ * @returns {Promise<string|null>} Mensaje de bloqueo si incumple la regla, o `null` si es permitido.
+ */
 async function bloqueaUltimoAdmin(idObjetivo, req) {
   if (String(req.userId) === String(idObjetivo)) {
     return 'No puedes eliminar o desactivar tu propia cuenta';
@@ -111,8 +141,14 @@ async function bloqueaUltimoAdmin(idObjetivo, req) {
   return null;
 }
 
-// Eliminar usuario permanentemente (uso: limpiar cuentas de prueba).
-// Es irreversible a propósito: para solo desactivar sin borrar, usar toggleActivo.
+/**
+ * Elimina permanentemente un usuario de la base de datos (operación irreversible pensada
+ * para depurar cuentas de prueba; para suspender acceso sin borrar usar `toggleActivo`).
+ * Valida la salvaguarda de último administrador mediante `bloqueaUltimoAdmin`.
+ *
+ * @param {import('express').Request} req - Parámetro `id`.
+ * @param {import('express').Response} res
+ */
 exports.deleteUsuario = async (req, res) => {
   try {
     const bloqueo = await bloqueaUltimoAdmin(req.params.id, req);
@@ -132,7 +168,13 @@ exports.deleteUsuario = async (req, res) => {
   }
 };
 
-// Activar/Desactivar usuario
+/**
+ * Activa o desactiva la cuenta de un usuario (`activo`). Al desactivar (`activo === false`),
+ * aplica la validación `bloqueaUltimoAdmin` para evitar pérdida de acceso administrativo.
+ *
+ * @param {import('express').Request} req - Parámetro `id` y cuerpo `{ activo }`.
+ * @param {import('express').Response} res
+ */
 exports.toggleActivo = async (req, res) => {
   try {
     const { activo } = req.body;

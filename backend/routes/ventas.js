@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Rutas REST del módulo de ventas, pagos y abonos (`/api/ventas`) para
+ * Óptica Güzellik. Exige autenticación JWT global, valida identificadores ObjectId en
+ * parámetros de ruta y restringe la cancelación (`DELETE /:id`) al rol `admin`.
+ */
+
 const express = require('express');
 const router = express.Router();
 const ventaController = require('../controllers/ventaController');

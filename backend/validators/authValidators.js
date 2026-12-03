@@ -1,5 +1,15 @@
+/**
+ * @fileoverview Reglas de validación de entrada (`express-validator`) para los endpoints
+ * de autenticación de Óptica Güzellik: inicio de sesión, registro y cambio de contraseña.
+ */
+
 const { body } = require('express-validator');
 
+/**
+ * Validadores para `POST /api/auth/login`.
+ * Omite deliberadamente `.normalizeEmail()` para evitar alterar mayúsculas o dominios
+ * almacenados en MongoDB que provocarían rechazos 401 falsos.
+ */
 const loginValidators = [
   body('email')
     .trim()
@@ -9,8 +19,6 @@ const loginValidators = [
     .withMessage('Correo demasiado largo')
     .isEmail()
     .withMessage('Formato de correo inválido'),
-  // No usar .normalizeEmail() en login: altera el string y puede dejar de coincidir
-  // con el valor guardado en MongoDB (mayúsculas, dominios, etc.) → 401 falso.
   body('password')
     .isString()
     .withMessage('Contraseña inválida')
@@ -18,6 +26,11 @@ const loginValidators = [
     .withMessage('Longitud de contraseña no permitida'),
 ];
 
+/**
+ * Validadores para `POST /api/auth/register`.
+ * Exige política mínima de contraseña (8-128 caracteres con al menos una letra y un dígito),
+ * rol dentro de la lista blanca y formato seguro para nombre y teléfono.
+ */
 const registerValidators = [
   body('nombre')
     .trim()
@@ -55,6 +68,10 @@ const registerValidators = [
     .withMessage('Teléfono con formato no permitido'),
 ];
 
+/**
+ * Validadores para `PUT /api/auth/cambiar-password`.
+ * Verifica la presencia de la contraseña actual y exige complejidad alfanumérica en la nueva.
+ */
 const changePasswordValidators = [
   body('passwordActual')
     .isString()

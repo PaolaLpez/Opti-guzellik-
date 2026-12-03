@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Rutas REST de gestión de pacientes y consultas optométricas (`/api/pacientes`).
+ * Requiere autenticación JWT global, valida ObjectIds y payloads de entrada, y restringe
+ * la desactivación (`DELETE /:id`) exclusivamente al rol `admin` (principio de mínimo privilegio).
+ */
+
 const express = require('express');
 const router = express.Router();
 const pacienteController = require('../controllers/pacienteController');
@@ -9,7 +15,7 @@ const {
   updatePacienteValidators,
 } = require('../validators/pacienteValidators');
 
-// Todas las rutas de pacientes requieren autenticación
+// Todas las rutas de pacientes requieren sesión autenticada.
 router.use(verificarToken);
 
 router.get('/', pacienteController.getPacientes);

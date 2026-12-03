@@ -1,7 +1,17 @@
+/**
+ * @fileoverview Widget de gráfica de barras para reportes financieros y operativos en Óptica Güzellik.
+ * Renderiza series categóricas en formato monetario mediante `fl_chart`, con cálculo automático
+ * del eje vertical máximo y estado vacío cuando no existen registros.
+ */
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../utils/colors.dart';
 
+/**
+ * Tarjeta visual que grafica un mapa clave-valor ([datos]) como barras verticales.
+ * Ajusta `maxY` con un margen superior del 20% sobre el valor máximo para evitar recortes
+ * y formatea las etiquetas del eje Y como montos monetarios.
+ */
 class GraficaBarras extends StatelessWidget {
   final Map<String, double> datos;
   final String titulo;

@@ -1,7 +1,17 @@
+/**
+ * @fileoverview Widget de gráfica de pastel (dona) para distribución de métricas en Óptica Güzellik.
+ * Utiliza `fl_chart` para representar proporciones porcentuales por categoría con leyenda inferior
+ * y protección ante conjuntos vacíos o con suma total igual a cero.
+ */
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../utils/colors.dart';
 
+/**
+ * Tarjeta visual que convierte un mapa de categorías y valores ([datos]) en una gráfica circular.
+ * Valida que el total acumulado sea distinto de cero antes de calcular porcentajes para evitar
+ * divisiones por cero (`NaN`) en el renderizado.
+ */
 class GraficaPastel extends StatelessWidget {
   final Map<String, double> datos;
   final String titulo;
@@ -109,6 +119,9 @@ class GraficaPastel extends StatelessWidget {
     );
   }
 
+  /**
+   * Construye la vista de respaldo cuando [datos] está vacío o la suma total de sus valores es 0.
+   */
   Widget _buildEmptyState() {
     return Card(
       elevation: 2,

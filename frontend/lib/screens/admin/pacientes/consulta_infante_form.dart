@@ -1,13 +1,17 @@
-// [OP-10] Formulario adaptado para consulta pedi�trica y revisiones subsecuentes
-// Criterios de Aceptaci�n:
-// 1. Formulario de infantes incluye datos del tutor y pruebas de fijaci�n.
-// 2. Formulario de revisi�n subsecuente permite comparar con la graduaci�n anterior.
-// 3. Secci�n de notas cl�nicas y recomendaciones para padres de familia.
+/**
+ * @fileoverview Formulario clínico especializado para consulta optométrica pediátrica (OP-10).
+ * Incluye captura de datos del padre/tutor, síntomas infantiles, antecedentes de parto y
+ * familiares, agudeza visual, RX anterior, pruebas de fijación/equilibrio, RX final y terapia visual.
+ */
 import 'package:flutter/material.dart';
 import '../../../utils/colors.dart';
 import '../../../services/paciente_service.dart';
 import '../../../widgets/forms/index.dart';
 
+/**
+ * Pantalla de formulario pediátrico para registrar una consulta infantil en el
+ * expediente del paciente identificado por [pacienteId].
+ */
 class ConsultaInfanteForm extends StatefulWidget {
   final String pacienteId;
 
@@ -209,6 +213,11 @@ class _ConsultaInfanteFormState extends State<ConsultaInfanteForm> {
     super.dispose();
   }
 
+  /**
+   * Valida el formulario pediátrico, estructura el payload con datos del tutor,
+   * síntomas infantiles, antecedentes perinatales y graduación final, y lo envía
+   * al backend mediante [PacienteService.addConsulta].
+   */
   Future<void> _guardarConsulta() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -1044,6 +1053,10 @@ class _ConsultaInfanteFormState extends State<ConsultaInfanteForm> {
   }
 
   // SECCIÓN 8: Exámenes (Cover Test, Equilibrio, etc.)
+  /**
+   * Construye la sección de pruebas optométricas complementarias infantiles
+   * (motilidad ocular, pruebas de fijación, equilibrio y evaluación binocular).
+   */
   Widget _buildSeccionExamenes() {
     return GestureDetector(
       onTap: () {
@@ -1254,6 +1267,10 @@ class _ConsultaInfanteFormState extends State<ConsultaInfanteForm> {
   }
 
   // SECCIÓN 10: Terapia y Tratamiento
+  /**
+   * Construye la sección de diagnóstico, indicación de terapia visual, tratamiento
+   * de patologías y recomendaciones dirigidas a los padres o tutores.
+   */
   Widget _buildSeccionTerapia() {
     return GestureDetector(
       onTap: () {

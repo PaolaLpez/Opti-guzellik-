@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Pantalla de catálogo filtrado por categoría para el Punto de Venta (POS) de Óptica Güzellik.
+ * Muestra los productos con stock de un tipo específico (`armazon`, `mica`,
+ * `lente_contacto`, `accesorio`) en una cuadrícula responsiva sincronizada en
+ * tiempo real con el carrito mediante [ValueListenable].
+ */
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../models/productos/producto_model.dart';
@@ -5,7 +12,10 @@ import '../../../models/ventas/venta_model.dart';
 import '../../../utils/colors.dart';
 import '../../../widgets/ventas/producto_pos_card.dart';
 
-/// Lista filtrada por tipo de producto (navegación desde el hub del POS).
+/**
+ * Vista de exploración y selección de productos filtrados por [tipo] desde el hub del POS.
+ * Escucha [carritoVersion] para actualizar cantidades y deshabilitar productos sin stock restante.
+ */
 class VentasListaTipoScreen extends StatefulWidget {
   final String tipo;
   final List<Producto> productos;
@@ -26,6 +36,7 @@ class VentasListaTipoScreen extends StatefulWidget {
   State<VentasListaTipoScreen> createState() => _VentasListaTipoScreenState();
 }
 
+/** Estado de [VentasListaTipoScreen] que gestiona el filtro de búsqueda local. */
 class _VentasListaTipoScreenState extends State<VentasListaTipoScreen> {
   String _busqueda = '';
 
@@ -44,12 +55,14 @@ class _VentasListaTipoScreenState extends State<VentasListaTipoScreen> {
     }
   }
 
+  /** Retorna las unidades del producto [p] actualmente agregadas en [widget.carrito]. */
   int _cantidadEnCarrito(Producto p) {
     final i = widget.carrito.indexWhere((e) => e.productoId == p.id);
     if (i == -1) return 0;
     return widget.carrito[i].cantidad;
   }
 
+  /** Filtra [widget.productos] por coincidencia en nombre, código o marca según [_busqueda]. */
   List<Producto> get _filtrados {
     if (_busqueda.trim().isEmpty) return widget.productos;
     final q = _busqueda.toLowerCase().trim();

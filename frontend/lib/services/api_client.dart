@@ -1,10 +1,18 @@
-// lib/services/api_client.dart
+/**
+ * @fileoverview Cliente HTTP centralizado para las comunicaciones REST de Óptica Güzellik.
+ * Administra la inyección automática del token JWT Bearer, la serialización JSON
+ * y la traducción uniforme de códigos de error HTTP a [ApiException].
+ */
+
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../utils/app_config.dart';
 import '../utils/auth_storage.dart';
 
-/// Excepción personalizada para errores HTTP y respuestas no exitosas.
+/**
+ * Excepción tipada para representar respuestas HTTP no exitosas devueltas por el backend,
+ * preservando el [statusCode], el [message] legible y el cuerpo crudo ([body]).
+ */
 class ApiException implements Exception {
   final int statusCode;
   final String message;
@@ -20,12 +28,17 @@ class ApiException implements Exception {
   String toString() => 'ApiException ($statusCode): $message';
 }
 
-/// Cliente HTTP centralizado para interceptar peticiones, inyectar el token Bearer
-/// y procesar respuestas y errores de forma consistente.
+/**
+ * Cliente HTTP centralizado que intercepta peticiones salientes para adjuntar
+ * la cabecera `Authorization: Bearer <token>` y centralizar el manejo de errores.
+ */
 class ApiClient {
   static String get baseUrl => AppConfig.apiBaseUrl;
 
-  /// Inyección automática de cabeceras Authorization: Bearer <token>
+  /**
+   * Construye las cabeceras JSON estándar e inyecta el token JWT desde [AuthStorage]
+   * si existe una sesión activa.
+   */
   static Future<Map<String, String>> _getHeaders() async {
     final token = await AuthStorage.getToken();
     return {
@@ -35,7 +48,10 @@ class ApiClient {
     };
   }
 
-  /// Manejo genérico de respuestas y errores de red (401, 403, 404, 500)
+  /**
+   * Valida el código HTTP de la respuesta; retorna la respuesta si es 2xx o lanza
+   * [ApiException] con el mensaje del backend (o uno por defecto para 401/403/404/5xx).
+   */
   static http.Response _handleResponse(http.Response response) {
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return response;
@@ -94,7 +110,9 @@ class ApiClient {
     }
   }
 
-  /// Método GET
+  /**
+   * Ejecuta una petición HTTP `GET` autenticada hacia [endpoint].
+   */
   static Future<http.Response> get(String endpoint) async {
     final headers = await _getHeaders();
     final response = await http.get(
@@ -104,7 +122,9 @@ class ApiClient {
     return _handleResponse(response);
   }
 
-  /// Método POST
+  /**
+   * Ejecuta una petición HTTP `POST` autenticada enviando [data] serializado como JSON.
+   */
   static Future<http.Response> post(String endpoint, dynamic data) async {
     final headers = await _getHeaders();
     final response = await http.post(
@@ -115,7 +135,9 @@ class ApiClient {
     return _handleResponse(response);
   }
 
-  /// Método PUT
+  /**
+   * Ejecuta una petición HTTP `PUT` autenticada enviando [data] serializado como JSON.
+   */
   static Future<http.Response> put(String endpoint, dynamic data) async {
     final headers = await _getHeaders();
     final response = await http.put(
@@ -126,7 +148,9 @@ class ApiClient {
     return _handleResponse(response);
   }
 
-  /// Método PATCH
+  /**
+   * Ejecuta una petición HTTP `PATCH` autenticada enviando [data] serializado como JSON.
+   */
   static Future<http.Response> patch(String endpoint, dynamic data) async {
     final headers = await _getHeaders();
     final response = await http.patch(
@@ -137,7 +161,9 @@ class ApiClient {
     return _handleResponse(response);
   }
 
-  /// Método DELETE
+  /**
+   * Ejecuta una petición HTTP `DELETE` autenticada hacia [endpoint].
+   */
   static Future<http.Response> delete(String endpoint) async {
     final headers = await _getHeaders();
     final response = await http.delete(
@@ -147,11 +173,15 @@ class ApiClient {
     return _handleResponse(response);
   }
 
-  /// Helper opcional para decodificar JSON a Map o List
+  /**
+   * Decodifica el cuerpo JSON de una respuesta HTTP en `Map` o `List`.
+   */
   static dynamic decode(http.Response response) {
     return jsonDecode(response.body);
   }
 }
 
-/// Alias para cumplir con la nomenclatura ApiService
+/**
+ * Alias de compatibilidad que expone [ApiClient] bajo el nombre `ApiService`.
+ */
 typedef ApiService = ApiClient;

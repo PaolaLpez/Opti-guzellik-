@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Catálogo y administración de inventario de productos para Óptica Güzellik.
+ * Permite listar productos ópticos (armazones, micas, lentes de contacto y accesorios),
+ * filtrar por tipo, búsqueda textual y estado activo, así como crear, editar,
+ * ajustar existencias en stock y eliminar productos.
+ */
+
 import 'package:flutter/material.dart';
 import '../../../utils/colors.dart';
 import '../../../services/producto_service.dart';
@@ -5,11 +12,15 @@ import '../../../models/productos/producto_model.dart';
 import '../../../widgets/forms/form_card.dart';
 import 'producto_form.dart';
 
+/**
+ * Vista principal de administración del inventario de productos ópticos.
+ */
 class ProductosScreen extends StatefulWidget {
   @override
   _ProductosScreenState createState() => _ProductosScreenState();
 }
 
+/** Estado de [ProductosScreen] que gestiona carga, filtros, ajuste de stock y CRUD. */
 class _ProductosScreenState extends State<ProductosScreen> {
   List<Producto> _productos = [];
   bool _isLoading = true;
@@ -32,6 +43,7 @@ class _ProductosScreenState extends State<ProductosScreen> {
     _cargarProductos();
   }
 
+  /** Recupera el catálogo completo de productos desde [ProductoService.getProductos]. */
   Future<void> _cargarProductos() async {
     setState(() {
       _isLoading = true;
@@ -52,6 +64,10 @@ class _ProductosScreenState extends State<ProductosScreen> {
     }
   }
 
+  /**
+   * Aplica secuencialmente los filtros de estado activo, tipo de producto y
+   * búsqueda textual por nombre, código o marca sobre [_productos].
+   */
   List<Producto> get _productosFiltrados {
     var resultados = _productos;
 
@@ -78,6 +94,7 @@ class _ProductosScreenState extends State<ProductosScreen> {
     return resultados;
   }
 
+  /** Navega a [ProductoForm] en modo creación y recarga el catálogo al guardar. */
   void _nuevoProducto() async {
     final result = await Navigator.push(
       context,
@@ -88,6 +105,7 @@ class _ProductosScreenState extends State<ProductosScreen> {
     }
   }
 
+  /** Abre [ProductoForm] en modo edición para el [producto] seleccionado. */
   void _editarProducto(Producto producto) async {
     final result = await Navigator.push(
       context,
@@ -100,6 +118,7 @@ class _ProductosScreenState extends State<ProductosScreen> {
     }
   }
 
+  /** Solicita confirmación y elimina el [producto] vía [ProductoService.deleteProducto]. */
   Future<void> _eliminarProducto(Producto producto) async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -486,6 +505,14 @@ class _ProductosScreenState extends State<ProductosScreen> {
     );
   }
 
+  /**
+   * Despliega un diálogo modal para actualizar directamente el stock disponible
+   * del [producto] mediante [ProductoService.updateStock].
+   */
+  /**
+   * Abre un diálogo modal para ajustar directamente las existencias del [producto]
+   * y persiste el nuevo stock vía [ProductoService.updateStock].
+   */
   void _mostrarDialogoStock(Producto producto) {
     final stockController = TextEditingController(text: producto.stock.toString());
     

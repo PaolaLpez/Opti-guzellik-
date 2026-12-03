@@ -1,4 +1,9 @@
-// backend/routes/dashboard.js
+/**
+ * @fileoverview Rutas del panel principal (`/api/dashboard`) para Óptica Güzellik.
+ * Todas las rutas requieren token JWT válido y exponen métricas consolidadas del día/mes,
+ * ventas de una fecha específica y productos con stock bajo el umbral operativo.
+ */
+
 const express = require('express');
 const router = express.Router();
 const Venta = require('../models/Venta');
@@ -6,10 +11,13 @@ const Producto = require('../models/Producto');
 const { verificarToken } = require('../middleware/authMiddleware');
 const { handleServerError } = require('../middleware/errorHandler');
 
-// Todas las rutas requieren autenticación
 router.use(verificarToken);
 
-// Obtener estadísticas del dashboard
+/**
+ * GET /api/dashboard/stats
+ * Calcula en tiempo real los indicadores del dashboard: ventas del día y del mes,
+ * desglose por forma de pago, conteo de clientes únicos, inventario bajo y próximas entregas.
+ */
 router.get('/stats', async (req, res) => {
   try {
     const hoy = new Date();
@@ -20,17 +28,14 @@ router.get('/stats', async (req, res) => {
 
     const inicioMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
 
-    // Ventas de hoy
     const ventasHoy = await Venta.find({
       fecha: { $gte: hoy, $lt: manana }
     });
 
     const totalVentasHoy = ventasHoy.reduce((sum, venta) => sum + parseFloat(venta.total || 0), 0);
     
-    // Clientes únicos hoy
     const clientesHoy = [...new Set(ventasHoy.map(v => v.paciente_id).filter(id => id))].length;
     
-    // Productos totales y stock bajo
     let totalProductos = 0;
     let productosBajosStock = 0;
     
@@ -43,13 +48,11 @@ router.get('/stats', async (req, res) => {
       console.log('Error contando productos:', err.message);
     }
     
-    // Ingresos del mes
     const ventasMes = await Venta.find({
       fecha: { $gte: inicioMes }
     });
     const ingresosMes = ventasMes.reduce((sum, venta) => sum + parseFloat(venta.total || 0), 0);
 
-    // Ventas por método de pago
     const efectivo = ventasHoy
       .filter(v => v.forma_pago === 'efectivo')
       .reduce((sum, v) => sum + parseFloat(v.total || 0), 0);
@@ -62,7 +65,6 @@ router.get('/stats', async (req, res) => {
       .filter(v => v.forma_pago === 'transferencia')
       .reduce((sum, v) => sum + parseFloat(v.total || 0), 0);
 
-    // Ventas de hoy formateadas
     const ventasDelDia = ventasHoy.map(venta => ({
       id: venta._id,
       hora: venta.fecha ? `${venta.fecha.getHours().toString().padStart(2, '0')}:${venta.fecha.getMinutes().toString().padStart(2, '0')}` : '--:--',
@@ -72,7 +74,6 @@ router.get('/stats', async (req, res) => {
       formaPago: venta.forma_pago
     }));
 
-    // Próximas entregas (ventas con fecha de entrega próxima y no entregadas)
     const proximasEntregas = await Venta.find({
       fecha_entrega: { $gte: hoy, $lte: manana },
       estado: { $ne: 'entregado' }
@@ -106,7 +107,11 @@ router.get('/stats', async (req, res) => {
   }
 });
 
-// Obtener ventas del día específico
+/**
+ * GET /api/dashboard/ventas/dia/:fecha?
+ * Devuelve las ventas de la fecha indicada (o del día actual si se omite `:fecha`),
+ * convirtiendo los campos `Decimal128` a valores numéricos JSON.
+ */
 router.get('/ventas/dia/:fecha?', async (req, res) => {
   try {
     let fecha = req.params.fecha ? new Date(req.params.fecha) : new Date();
@@ -119,7 +124,6 @@ router.get('/ventas/dia/:fecha?', async (req, res) => {
       fecha: { $gte: fecha, $lt: finDia }
     }).sort({ fecha: -1 });
 
-    // Convertir Decimal128 a números
     const ventasFormateadas = ventas.map(venta => {
       const obj = venta.toObject();
       return {
@@ -137,7 +141,10 @@ router.get('/ventas/dia/:fecha?', async (req, res) => {
   }
 });
 
-// Obtener productos con stock bajo
+/**
+ * GET /api/dashboard/productos/stock-bajo
+ * Retorna hasta 20 productos con existencia menor a 10 unidades ordenados de menor a mayor stock.
+ */
 router.get('/productos/stock-bajo', async (req, res) => {
   try {
     const productos = await Producto.find({

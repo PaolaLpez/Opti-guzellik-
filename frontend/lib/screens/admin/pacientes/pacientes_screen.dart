@@ -1,9 +1,10 @@
-// [OP-08] Directorio y registro b�sico de pacientes
-// Criterios de Aceptaci�n:
-// 1. Captura de nombre completo, edad, tel�fono, correo y ocupaci�n.
-// 2. B�squeda �gil en el directorio por nombre o n�mero telef�nico.
-// 3. Validaci�n de tel�fono con formato v�lido para M�xico (10 d�gitos).
-// 4. Alerta de duplicidad si el n�mero telef�nico ya est� registrado.
+/**
+ * @fileoverview Directorio y gestión de pacientes (OP-08) para Óptica Güzellik.
+ * Muestra el listado de pacientes registrados con búsqueda en tiempo real por
+ * nombre o teléfono, filtro de pacientes inactivos, contacto directo vía WhatsApp
+ * y navegación al registro integral, expediente clínico y eliminación.
+ */
+
 import 'package:flutter/material.dart';
 import '../../../utils/colors.dart';
 import '../../../services/paciente_service.dart';
@@ -11,13 +12,17 @@ import '../../../models/pacientes/paciente_model.dart';
 import '../../../utils/whatsapp_helper.dart';
 import '../../../widgets/forms/form_card.dart';
 import 'registro_paciente_consulta.dart';
-import 'paciente_detalle_screen.dart'; // ← Este SÍ lo necesitas para ver detalle
+import 'paciente_detalle_screen.dart'; // â†� Este SÃ� lo necesitas para ver detalle
 
+/**
+ * Pantalla principal del directorio de pacientes en el módulo administrativo.
+ */
 class PacientesScreen extends StatefulWidget {
   @override
   _PacientesScreenState createState() => _PacientesScreenState();
 }
 
+/** Estado de [PacientesScreen] que administra la carga, filtrado y acciones sobre pacientes. */
 class _PacientesScreenState extends State<PacientesScreen> {
   List<Paciente> _pacientes = [];
   bool _isLoading = true;
@@ -31,6 +36,7 @@ class _PacientesScreenState extends State<PacientesScreen> {
     _cargarPacientes();
   }
 
+  /** Consulta todos los pacientes registrados mediante [PacienteService.getPacientes]. */
   Future<void> _cargarPacientes() async {
     setState(() {
       _isLoading = true;
@@ -51,6 +57,10 @@ class _PacientesScreenState extends State<PacientesScreen> {
     }
   }
 
+  /**
+   * Filtra [_pacientes] según el estado activo/inactivo y el término de búsqueda
+   * ingresado (coincidencia por nombre o número telefónico).
+   */
   List<Paciente> get _pacientesFiltrados {
     var resultados = _pacientes;
 
@@ -69,6 +79,7 @@ class _PacientesScreenState extends State<PacientesScreen> {
     return resultados;
   }
 
+  /** Navega al flujo de registro de paciente con consulta inicial ([RegistroPacienteConsulta]). */
   void _nuevoPaciente() async {
     final result = await Navigator.push(
       context,
@@ -79,6 +90,7 @@ class _PacientesScreenState extends State<PacientesScreen> {
     }
   }
 
+  /** Abre el expediente clínico y de compras en [PacienteDetalleScreen] y recarga si hubo cambios. */
   void _verDetalle(Paciente paciente) async {
     final result = await Navigator.push(
       context,
@@ -91,12 +103,13 @@ class _PacientesScreenState extends State<PacientesScreen> {
     }
   }
 
+  /** Solicita confirmación y elimina el registro del [paciente] mediante [PacienteService.deletePaciente]. */
   Future<void> _eliminarPaciente(Paciente paciente) async {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text('Eliminar Paciente'),
-        content: Text('¿Estás seguro de eliminar a ${paciente.nombre}?'),
+        content: Text('Â¿EstÃ¡s seguro de eliminar a ${paciente.nombre}?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -174,12 +187,12 @@ class _PacientesScreenState extends State<PacientesScreen> {
                 SizedBox(height: 16),
                 Row(
                   children: [
-                    // Barra de búsqueda
+                    // Barra de bÃºsqueda
                     Container(
                       width: 400,
                       child: TextField(
                         decoration: InputDecoration(
-                          hintText: 'Buscar por nombre, teléfono',
+                          hintText: 'Buscar por nombre, telÃ©fono',
                           prefixIcon: Icon(
                             Icons.search,
                             color: AppColors.azulCobalto,
@@ -350,7 +363,7 @@ class _PacientesScreenState extends State<PacientesScreen> {
             ),
             SizedBox(height: 4),
             Text(
-              '${paciente.consultas.length} consultas • ${paciente.ventas.length} compras',
+              '${paciente.consultas.length} consultas â€¢ ${paciente.ventas.length} compras',
               style: TextStyle(
                 fontSize: 12,
                 color: AppColors.azulReal,

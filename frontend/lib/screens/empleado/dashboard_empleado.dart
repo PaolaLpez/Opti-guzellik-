@@ -1,4 +1,8 @@
-// lib/screens/empleado/dashboard_empleado.dart
+/**
+ * @fileoverview Dashboard principal del módulo de empleados en Óptica Güzellik.
+ * Implementa el layout de navegación lateral (sidebar) y el contenedor de vistas dinámicas
+ * para Panel Principal, Punto de Venta, Catálogo de Productos, Clientes e Historial de Ventas.
+ */
 import 'package:flutter/material.dart';
 import '../../utils/colors.dart';
 import 'productos/productos_empleado.dart';
@@ -8,6 +12,11 @@ import 'clientes/lista_clientes_empleado.dart'; // ✅ Agregar esta importación
 import '../admin/ventas/ventas_screen.dart';
 import '../../services/auth_service.dart';
 
+/**
+ * Pantalla contenedora para usuarios con rol empleado.
+ * Gestiona la selección de módulo activo, la identidad del usuario autenticado
+ * y el cierre de sesión seguro.
+ */
 class EmpleadoDashboard extends StatefulWidget {
   @override
   _EmpleadoDashboardState createState() => _EmpleadoDashboardState();
@@ -31,6 +40,10 @@ class _EmpleadoDashboardState extends State<EmpleadoDashboard> {
     _cargarInfoEmpleado();
   }
 
+  /**
+   * Recupera los datos de la sesión actual mediante [AuthService.getCurrentUser]
+   * para personalizar el saludo, el avatar y la barra lateral.
+   */
   Future<void> _cargarInfoEmpleado() async {
     final user = await AuthService.getCurrentUser();
     if (user != null && mounted) {
@@ -223,6 +236,10 @@ class _EmpleadoDashboardState extends State<EmpleadoDashboard> {
     );
   }
 
+  /**
+   * Construye un elemento de navegación del menú lateral y resalta visualmente
+   * la sección que coincide con [_selectedIndex].
+   */
   Widget _buildMenuItem(int index, IconData icon, String title) {
     return Container(
       decoration: BoxDecoration(
@@ -261,6 +278,9 @@ class _EmpleadoDashboardState extends State<EmpleadoDashboard> {
     );
   }
 
+  /**
+   * Resuelve el widget principal mostrado en el área de contenido según [_selectedIndex].
+   */
   Widget _buildContent() {
     switch (_selectedIndex) {
       case 0:
@@ -278,12 +298,17 @@ class _EmpleadoDashboardState extends State<EmpleadoDashboard> {
     }
   }
 
-  // ✅ Pantalla de clientes (lista + botón para agregar)
+  /**
+   * Retorna la vista de gestión de clientes para empleados.
+   */
   Widget _buildClientes() {
     return ListaClientesEmpleado();
   }
 
-  // Panel Principal del Empleado
+  /**
+   * Construye la pantalla de inicio del empleado con banner de bienvenida
+   * y cuadrícula de accesos rápidos a las operaciones más frecuentes.
+   */
   Widget _buildPanelPrincipal() {
     return SingleChildScrollView(
       padding: EdgeInsets.all(24),
@@ -396,7 +421,10 @@ class _EmpleadoDashboardState extends State<EmpleadoDashboard> {
     );
   }
 
-  // Función para registrar nuevo cliente
+  /**
+   * Abre el flujo de alta rápida [RegistroClienteEmpleado] y muestra confirmación
+   * si el registro concluye satisfactoriamente.
+   */
   void _registrarCliente() async {
     final result = await Navigator.push(
       context,
@@ -418,6 +446,9 @@ class _EmpleadoDashboardState extends State<EmpleadoDashboard> {
     }
   }
 
+  /**
+   * Construye una tarjeta interactiva de acceso rápido para el panel principal.
+   */
   Widget _buildAccesoRapido(String titulo, IconData icon, Color color, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
@@ -459,6 +490,10 @@ class _EmpleadoDashboardState extends State<EmpleadoDashboard> {
     );
   }
 
+  /**
+   * Muestra un diálogo de confirmación antes de cerrar la sesión mediante
+   * [AuthService.logout] y limpiar la pila de rutas redirigiendo a `/login`.
+   */
   void _showLogoutDialog() {
     showDialog(
       context: context,

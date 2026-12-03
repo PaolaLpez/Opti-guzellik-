@@ -1,9 +1,8 @@
-// [OP-08] Directorio y registro b·sico de pacientes
-// Criterios de AceptaciÛn:
-// 1. Captura de nombre completo, edad, telÈfono, correo y ocupaciÛn.
-// 2. B˙squeda ·gil en el directorio por nombre o n˙mero telefÛnico.
-// 3. ValidaciÛn de telÈfono con formato v·lido para MÈxico (10 dÌgitos).
-// 4. Alerta de duplicidad si el n˙mero telefÛnico ya est· registrado.
+/**
+ * @fileoverview Flujo combinado de registro de paciente nuevo y redirecci√≥n a consulta cl√≠nica (OP-08).
+ * Captura datos demogr√°ficos y de contacto del paciente, crea el expediente en el servidor
+ * y permite enlazar inmediatamente hacia la consulta de adulto o infante.
+ */
 import 'package:flutter/material.dart';
 import '../../../utils/colors.dart';
 import '../../../services/paciente_service.dart';
@@ -11,6 +10,10 @@ import '../../../widgets/forms/index.dart';
 import 'consulta_adulto_form.dart';
 import 'consulta_infante_form.dart';
 
+/**
+ * Pantalla para dar de alta a un nuevo paciente con sus datos b√°sicos
+ * y continuar de inmediato hacia el formulario de historia cl√≠nica correspondiente.
+ */
 class RegistroPacienteConsulta extends StatefulWidget {
   @override
   _RegistroPacienteConsultaState createState() => _RegistroPacienteConsultaState();
@@ -36,6 +39,11 @@ class _RegistroPacienteConsultaState extends State<RegistroPacienteConsulta> {
     super.dispose();
   }
 
+  /**
+   * Valida el formulario de datos del paciente, persiste el registro mediante
+   * [PacienteService.createPaciente] y navega a la consulta cl√≠nica seleccionada
+   * (adulto o infante) con el ID reci√©n generado.
+   */
   Future<void> _guardarTodo() async {
     if (!_formKey.currentState!.validate()) return;
     if (_tipoPaciente == null) {

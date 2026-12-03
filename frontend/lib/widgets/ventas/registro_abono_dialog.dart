@@ -1,9 +1,19 @@
+/**
+ * @fileoverview Diálogo modal para registrar abonos parciales o totales a ventas en Óptica Güzellik.
+ * Permite capturar el monto, la forma de pago y una nota opcional, validando que el pago
+ * no exceda el saldo pendiente antes de invocar [VentaService.registrarAbono].
+ */
 import 'package:flutter/material.dart';
 import '../../utils/colors.dart';
 import '../../services/venta_service.dart';
 import '../forms/index.dart';
 import 'package:intl/intl.dart';
 
+/**
+ * Diálogo modal con formulario para abonar a una venta con saldo pendiente.
+ * Recibe [ventaId], [saldoPendiente] y el callback [onAbonoRegistrado] para refrescar
+ * la vista contenedora tras completar la operación.
+ */
 class RegistroAbonoDialog extends StatefulWidget {
   final String ventaId;
   final double saldoPendiente;
@@ -36,6 +46,10 @@ class _RegistroAbonoDialogState extends State<RegistroAbonoDialog> {
     super.dispose();
   }
 
+  /**
+   * Valida el formulario, verifica que el monto ingresado no supere [widget.saldoPendiente]
+   * y registra el pago mediante [VentaService.registrarAbono].
+   */
   Future<void> _registrarAbono() async {
     if (!_formKey.currentState!.validate()) return;
 

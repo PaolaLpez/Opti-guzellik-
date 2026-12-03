@@ -1,5 +1,13 @@
+/**
+ * @fileoverview Modelo Mongoose de `Venta` y subesquemas de detalle comercial,
+ * historial de estados y abonos para Óptica Güzellik. Emplea `Decimal128` para
+ * precisión monetaria e incorpora un hook `pre('save')` que genera folios secuenciales
+ * anuales (`V-YYYY-00001`).
+ */
+
 const mongoose = require('mongoose');
 
+/** Subesquema de cada línea de producto vendida, incluyendo graduación y detalle de armazón. */
 const itemVentaSchema = new mongoose.Schema({
   producto_id: { type: String, required: true },
   tipo: { type: String, required: true },
@@ -20,6 +28,7 @@ const itemVentaSchema = new mongoose.Schema({
   }
 }, { _id: true });
 
+/** Subesquema de bitácora de transiciones de estado del pedido. */
 const historialEstadoSchema = new mongoose.Schema({
   estado: { type: String, required: true },
   fecha: { type: Date, default: Date.now },
@@ -27,7 +36,7 @@ const historialEstadoSchema = new mongoose.Schema({
   actualizado_por: String
 }, { _id: true });
 
-// ✅ MOVER abonoSchema ANTES de ventaSchema
+/** Subesquema de abonos parciales o totales aplicados al saldo pendiente de la venta. */
 const abonoSchema = new mongoose.Schema({
   monto: { type: Number, required: true },
   fecha: { type: Date, default: Date.now },
@@ -36,6 +45,11 @@ const abonoSchema = new mongoose.Schema({
   nota: String
 }, { _id: true });
 
+/**
+ * Esquema principal de `Venta` con folio único, datos del vendedor y paciente,
+ * totales en `Decimal128`, desglose de pago mixto, trazabilidad de estados/abonos,
+ * facturación y notificaciones.
+ */
 const ventaSchema = new mongoose.Schema({
   folio: { type: String, unique: true },
   fecha: { type: Date, default: Date.now },
@@ -74,7 +88,6 @@ const ventaSchema = new mongoose.Schema({
   
   historial_estados: [historialEstadoSchema],
   
-  // ✅ AGREGAR historial_abonos
   historial_abonos: [abonoSchema],
   
   factura: {
@@ -100,7 +113,10 @@ const ventaSchema = new mongoose.Schema({
   timestamps: { createdAt: 'fecha_creacion', updatedAt: 'fecha_actualizacion' }
 });
 
-// Generar folio automático antes de guardar
+/**
+ * Hook pre-guardado que asigna automáticamente un folio único con formato
+ * `V-<AÑO>-<CONSECUTIVO_5_DIGITOS>` al crear un documento nuevo.
+ */
 ventaSchema.pre('save', async function(next) {
   if (this.isNew) {
     const year = new Date().getFullYear();

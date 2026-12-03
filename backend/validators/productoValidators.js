@@ -1,5 +1,16 @@
+/**
+ * @fileoverview Reglas de validación (`express-validator`) para alta y edición de productos
+ * en el inventario de Óptica Güzellik. Valida categoría, formato de código, precios no
+ * negativos y enteros de stock.
+ */
+
 const { body } = require('express-validator');
 
+/**
+ * Validadores para `POST /api/productos`.
+ * Exige `tipo` dentro del catálogo permitido, `codigo` alfanumérico, `nombre` y precios
+ * (`precios.costo` y `precios.precio_venta`) mayores o iguales a cero.
+ */
 const createProductoValidators = [
   body('tipo')
     .notEmpty()
@@ -46,6 +57,10 @@ const createProductoValidators = [
     .withMessage('El stock mínimo debe ser un entero no negativo'),
 ];
 
+/**
+ * Validadores parciales para `PUT /api/productos/:id`.
+ * Permite actualizar cualquier subconjunto de campos garantizando tipos y rangos válidos.
+ */
 const updateProductoValidators = [
   body('tipo')
     .optional()

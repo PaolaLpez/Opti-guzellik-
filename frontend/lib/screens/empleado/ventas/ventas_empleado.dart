@@ -1,10 +1,18 @@
-// lib/screens/empleado/ventas/ventas_empleado.dart
+/**
+ * @fileoverview Pantalla de historial de ventas para el módulo de empleados en Óptica Güzellik.
+ * Presenta en modo consulta las ventas registradas, su estado de pago/entrega,
+ * cliente asociado, monto total y cantidad de artículos vendidos.
+ */
 import 'package:flutter/material.dart';
 import '../../../utils/colors.dart';
 import '../../../services/venta_service.dart';
 import '../../../models/ventas/venta_model.dart';
 import '../../../utils/venta_estados.dart';
 
+/**
+ * Vista de solo lectura del historial de ventas accesible desde el dashboard de empleado.
+ * Las nuevas ventas se crean exclusivamente desde el módulo de Punto de Venta.
+ */
 class VentasEmpleado extends StatefulWidget {
   @override
   _VentasEmpleadoState createState() => _VentasEmpleadoState();
@@ -21,6 +29,10 @@ class _VentasEmpleadoState extends State<VentasEmpleado> {
     _cargarVentas();
   }
 
+  /**
+   * Recupera el listado de ventas desde [VentaService.getVentas] y actualiza
+   * los estados de carga y manejo de errores.
+   */
   Future<void> _cargarVentas() async {
     setState(() {
       _isLoading = true;
@@ -106,6 +118,10 @@ class _VentasEmpleadoState extends State<VentasEmpleado> {
     );
   }
 
+  /**
+   * Construye la tarjeta resumen de una [venta] mostrando el folio corto (últimos 6 caracteres),
+   * badge de estado resuelto mediante [VentaEstados], fecha, nombre del cliente y total.
+   */
   Widget _buildVentaCard(Venta venta) {
     return Card(
       margin: EdgeInsets.only(bottom: 12),

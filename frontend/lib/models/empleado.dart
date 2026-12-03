@@ -1,3 +1,12 @@
+/**
+ * @fileoverview Modelo de dominio para empleados y usuarios del sistema de Óptica Güzellik.
+ * Mapea los documentos de usuarios retornados por la API REST a objetos tipados en Dart.
+ */
+
+/**
+ * Representa un usuario interno de la óptica con su rol de acceso (`admin` o `empleado`),
+ * datos de contacto, estado de activación y fecha de alta.
+ */
 class Empleado {
   final String id;
   final String nombre;
@@ -17,6 +26,10 @@ class Empleado {
     required this.fechaRegistro,
   });
 
+  /**
+   * Construye una instancia de [Empleado] desde el mapa JSON del backend,
+   * tolerando identificadores bajo `_id` o `id` y valores por defecto seguros.
+   */
   factory Empleado.fromJson(Map<String, dynamic> json) {
     return Empleado(
       id: json['_id'] ?? json['id'] ?? '',
@@ -31,6 +44,9 @@ class Empleado {
     );
   }
 
+  /**
+   * Serializa los campos editables del empleado para solicitudes de creación o actualización.
+   */
   Map<String, dynamic> toJson() {
     return {
       'nombre': nombre,

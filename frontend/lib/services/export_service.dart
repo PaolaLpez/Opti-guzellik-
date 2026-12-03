@@ -1,3 +1,22 @@
+/**
+ * @fileoverview Servicio de generación y exportación de documentos PDF, hojas de cálculo
+ * Excel (`.xlsx`) y tickets térmicos de 80 mm para Óptica Güzellik.
+ * Utiliza importación condicional para delegar la descarga/compartido de Excel según
+ * plataforma (`export_saver_io.dart` en nativo, `export_saver_web.dart` en web).
+ */
+
+/**
+ * @fileoverview Servicio de generación y exportación de documentos PDF y Excel para
+ * Óptica Güzellik. Produce reportes de ventas, valorización de inventario, cortes de caja
+ * y tickets térmicos de 80mm, delegando el guardado multiplataforma a `export_saver_*`.
+ */
+
+/**
+ * @fileoverview Servicio de generación y exportación de documentos PDF y Excel para
+ * Óptica Güzellik. Produce reportes de ventas, valorización de inventario, cortes de caja
+ * y tickets térmicos de 80mm, delegando el guardado multiplataforma a `export_saver_*`.
+ */
+
   import 'package:flutter/services.dart';
   import 'package:intl/intl.dart';
   import 'package:pdf/pdf.dart';
@@ -12,6 +31,18 @@
   import '../models/reportes/producto_top_model.dart';
   import '../models/productos/producto_model.dart';
 
+  /**
+   * Centraliza la maquetación y exportación de reportes de ventas, inventario valorizado,
+   * cortes de caja y tickets térmicos de punto de venta.
+   */
+  /**
+   * Centraliza la creación, maquetación y distribución (compartir/descargar) de
+   * documentos administrativos y comprobantes de punto de venta.
+   */
+  /**
+   * Centraliza la creación, maquetación y distribución (compartir/descargar) de
+   * documentos administrativos y comprobantes de punto de venta.
+   */
   class ExportService {
     static final NumberFormat _moneda = NumberFormat.currency(locale: 'es_MX', symbol: '\$');
     static final DateFormat _dateFormat = DateFormat('dd/MM/yyyy');
@@ -22,7 +53,18 @@
 
     // ==================== FUNCIÓN PARA CARGAR EL LOGO ====================
     
-    /// Carga el logo desde los assets
+    /**
+     * Carga en memoria el logotipo corporativo desde assets y lo cachea para
+     * reutilizarlo en posteriores exportaciones PDF. Retorna `null` si falla la carga.
+     */
+    /**
+     * Carga el logotipo corporativo desde assets y lo mantiene en caché en memoria
+     * ([_cachedLogoBytes]) para evitar lecturas repetidas al generar múltiples PDFs.
+     */
+    /**
+     * Carga el logotipo corporativo desde assets y lo mantiene en caché en memoria
+     * ([_cachedLogoBytes]) para evitar lecturas repetidas al generar múltiples PDFs.
+     */
     static Future<Uint8List?> _cargarLogo() async {
       if (_cachedLogoBytes != null) return _cachedLogoBytes;
       
@@ -38,6 +80,21 @@
 
     // ==================== EXPORTAR A PDF ====================
 
+    /**
+     * Genera y comparte un reporte de ventas en PDF (tamaño A4) con encabezado corporativo,
+     * [resumen] financiero, tabla de [productosTop] y listado detallado de [ventas]
+     * dentro del rango `[fechaInicio, fechaFin]`.
+     */
+    /**
+     * Genera y comparte un reporte de ventas en formato PDF A4 con encabezado corporativo,
+     * [resumen] financiero, tabla de [productosTop] y listado detallado de [ventas]
+     * dentro del rango `[fechaInicio, fechaFin]`.
+     */
+    /**
+     * Genera y comparte un reporte de ventas en formato PDF A4 con encabezado corporativo,
+     * [resumen] financiero, tabla de [productosTop] y listado detallado de [ventas]
+     * dentro del rango `[fechaInicio, fechaFin]`.
+     */
     static Future<void> exportarReportePDF({
       required ResumenVentas resumen,
       required List<VentaReporte> ventas,
@@ -340,6 +397,20 @@
 
     // ==================== EXPORTAR A EXCEL ====================
 
+    /**
+     * Construye un libro Excel (`.xlsx`) con tres hojas (`Resumen`, `Productos Más Vendidos`
+     * y `Ventas Detalladas`) y lo guarda/descarga según la plataforma activa.
+     */
+    /**
+     * Genera un libro Excel (`.xlsx`) de tres hojas (`Resumen`, `Productos Más Vendidos`
+     * y `Ventas Detalladas`) para el periodo `[fechaInicio, fechaFin]` y lo exporta
+     * mediante [guardarYCompartirExcel].
+     */
+    /**
+     * Genera un libro Excel (`.xlsx`) de tres hojas (`Resumen`, `Productos Más Vendidos`
+     * y `Ventas Detalladas`) para el periodo `[fechaInicio, fechaFin]` y lo exporta
+     * mediante [guardarYCompartirExcel].
+     */
     static Future<void> exportarReporteExcel({
       required ResumenVentas resumen,
       required List<VentaReporte> ventas,
@@ -548,7 +619,18 @@
       );
     }
 
-    /// Exporta el inventario actual (todos los productos activos) a PDF, con valorización.
+    /**
+     * Genera y comparte un reporte PDF A4 con el inventario actual de productos activos,
+     * incluyendo valorización a costo, valorización a precio de venta y ganancia potencial.
+     */
+    /**
+     * Exporta el inventario actual (filtrando únicamente productos activos ordenados
+     * alfabéticamente) a un documento PDF A4 con valorización a costo, venta y ganancia potencial.
+     */
+    /**
+     * Exporta el inventario actual (filtrando únicamente productos activos ordenados
+     * alfabéticamente) a un documento PDF A4 con valorización a costo, venta y ganancia potencial.
+     */
     static Future<void> exportarInventarioPDF({required List<Producto> productos}) async {
       try {
         final pdf = pw.Document();
@@ -583,7 +665,18 @@
       }
     }
 
-    /// Exporta el inventario actual (todos los productos activos) a Excel, con valorización.
+    /**
+     * Exporta el inventario actual de productos activos a un archivo Excel (`.xlsx`)
+     * con hojas de `Resumen` valorizado y `Detalle` por artículo.
+     */
+    /**
+     * Exporta el inventario activo a un archivo Excel (`.xlsx`) con hoja de resumen
+     * valorizado y hoja de detalle por SKU, compartiéndolo mediante [guardarYCompartirExcel].
+     */
+    /**
+     * Exporta el inventario activo a un archivo Excel (`.xlsx`) con hoja de resumen
+     * valorizado y hoja de detalle por SKU, compartiéndolo mediante [guardarYCompartirExcel].
+     */
     static Future<void> exportarInventarioExcel({required List<Producto> productos}) async {
       var excel = Excel.createExcel();
       final activos = productos.where((p) => p.activo).toList()
@@ -637,6 +730,20 @@
 
     // ==================== EXPORTAR CAJA ====================
 
+    /**
+     * Genera y comparte el PDF del corte de caja del turno, desglosando fondo inicial,
+     * ventas por método de pago, gastos registrados, efectivo esperado vs. real y diferencia.
+     */
+    /**
+     * Genera y comparte el comprobante PDF de corte de caja para el turno cerrado en
+     * [fechaCierre], incluyendo desglose por método de pago, gastos, arqueo esperado vs. real
+     * y tablas opcionales de ventas y egresos registrados.
+     */
+    /**
+     * Genera y comparte el comprobante PDF de corte de caja para el turno cerrado en
+     * [fechaCierre], incluyendo desglose por método de pago, gastos, arqueo esperado vs. real
+     * y tablas opcionales de ventas y egresos registrados.
+     */
     static Future<void> exportarCorteCajaPDF({
       required double montoInicial,
       required double totalVentas,
@@ -857,7 +964,21 @@
 
     // ==================== EXPORTAR TICKET TÉRMICO ====================
 
-    /// Genera un ticket térmico en formato PDF (80mm)
+    /**
+     * Genera un ticket térmico de venta en PDF con ancho de 80 mm (283 pt) y altura
+     * dinámica calculada mediante [_estimarAlturaTicket], incluyendo datos del cliente,
+     * partidas con descuento/graduación, desglose de pago, anticipo, saldo y avisos legales.
+     */
+    /**
+     * Genera un ticket térmico de venta en PDF con ancho de 80 mm (283 pt) y altura
+     * calculada dinámicamente según los productos, graduaciones, desglose de pago,
+     * anticipo/saldo pendiente y avisos legales.
+     */
+    /**
+     * Genera un ticket térmico de venta en PDF con ancho de 80 mm (283 pt) y altura
+     * calculada dinámicamente según los productos, graduaciones, desglose de pago,
+     * anticipo/saldo pendiente y avisos legales.
+     */
     static Future<void> generarTicket({
       required String folio,
       required DateTime fecha,
@@ -1175,14 +1296,24 @@
       }
     }
 
-    /// Estima la altura (en puntos) que ocupará el ticket según su contenido
-    /// real. El paquete `pdf` exige una altura de página finita (no acepta
-    /// double.infinity), así que en vez de usar un alto fijo -que siempre
-    /// imprimía la misma longitud completa aunque el ticket fuera corto,
-    /// desperdiciando papel- se calcula un estimado a partir de lo que
-    /// realmente se va a imprimir (cantidad de productos, si hay paciente,
-    /// notas, etc.). Los números son aproximados a propósito por exceso,
-    /// para no volver a cortar contenido como pasaba con la altura fija.
+    /**
+     * Estima la altura (en puntos) que ocupará el ticket según su contenido real.
+     * El paquete `pdf` exige una altura de página finita (no acepta `double.infinity`),
+     * por lo que se calcula un estimado conservador por exceso a partir de las secciones
+     * activas para evitar desperdicio de papel y cortes de contenido.
+     */
+    /**
+     * Estima la altura en puntos que ocupará el ticket según su contenido real.
+     * El paquete `pdf` exige una altura de página finita (no acepta `double.infinity`),
+     * por lo que se calcula un aproximado por exceso acotado a `[260, 2500]` pt para
+     * evitar desperdiciar papel térmico sin recortar contenido.
+     */
+    /**
+     * Estima la altura en puntos que ocupará el ticket según su contenido real.
+     * El paquete `pdf` exige una altura de página finita (no acepta `double.infinity`),
+     * por lo que se calcula un aproximado por exceso acotado a `[260, 2500]` pt para
+     * evitar desperdiciar papel térmico sin recortar contenido.
+     */
     static double _estimarAlturaTicket({
       required bool tieneLogo,
       required bool tienePaciente,

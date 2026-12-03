@@ -1,3 +1,15 @@
+/**
+ * @fileoverview Modelos de dominio para transacciones de venta en Óptica Güzellik.
+ * Incluye la entidad principal [Venta], los artículos persistidos ([VentaProducto])
+ * y los elementos mutables del carrito de punto de venta ([ItemVenta]), con soporte
+ * para deserializar valores `Decimal128` provenientes de MongoDB.
+ */
+
+/**
+ * Representa una venta completa registrada en el sistema, incluyendo cliente,
+ * líneas de productos, totales financieros, anticipos, saldo pendiente,
+ * historial de estados de laboratorio/entrega e historial de abonos.
+ */
 class Venta {
   final String? id;
   final String? folio;
@@ -45,7 +57,10 @@ class Venta {
     this.notas,
   });
 
-  // Función auxiliar para parsear números (Decimal128 de MongoDB)
+  /**
+   * Convierte valores numéricos heterogéneos a `double`, incluyendo objetos
+   * `Decimal128` serializados por MongoDB bajo la clave `$numberDecimal`.
+   */
 static double _parseDouble(dynamic value) {
   if (value == null) return 0.0;
   if (value is double) return value;
@@ -64,7 +79,10 @@ static double _parseDouble(dynamic value) {
   return 0.0;
 }
 
-  // Función auxiliar para parsear fechas
+  /**
+   * Parsea de forma segura cadenas ISO-8601 o instancias [DateTime], usando
+   * la fecha actual como respaldo ante valores nulos o inválidos.
+   */
   static DateTime _parseDate(dynamic value) {
     if (value == null) return DateTime.now();
     if (value is DateTime) return value;
@@ -72,6 +90,10 @@ static double _parseDouble(dynamic value) {
     return DateTime.now();
   }
 
+  /**
+   * Construye una [Venta] desde el JSON del backend, normalizando sus productos,
+   * importes decimales, historial de estados e historial de abonos.
+   */
   factory Venta.fromJson(Map<String, dynamic> json) {
     // Parsear productos
     List<VentaProducto> productos = [];
@@ -142,6 +164,9 @@ static double _parseDouble(dynamic value) {
     );
   }
 
+  /**
+   * Serializa la venta al formato esperado por los endpoints de creación/actualización.
+   */
   Map<String, dynamic> toJson() {
     return {
       'fecha': fecha.toIso8601String(),
@@ -166,6 +191,11 @@ static double _parseDouble(dynamic value) {
   }
 }
 
+/**
+ * Representa una línea de producto inmutable ya registrada dentro de una [Venta],
+ * conservando precio unitario, descuento aplicado y detalles técnicos opcionales
+ * (graduación de mica o detalle de armazón).
+ */
 class VentaProducto {
   final String productoId;
   final String tipo;
@@ -208,6 +238,9 @@ class VentaProducto {
     return 0.0;
   }
 
+  /**
+   * Deserializa un artículo de venta desde el JSON del backend manejando `Decimal128`.
+   */
   factory VentaProducto.fromJson(Map<String, dynamic> json) {
     return VentaProducto(
       productoId: json['producto_id'] ?? '',
@@ -223,6 +256,9 @@ class VentaProducto {
     );
   }
 
+  /**
+   * Serializa el artículo de venta en el formato `snake_case` del backend.
+   */
   Map<String, dynamic> toJson() {
     return {
       'producto_id': productoId,
@@ -240,6 +276,10 @@ class VentaProducto {
 }
 
 
+/**
+ * Modelo mutable que representa un artículo dentro del carrito durante la captura
+ * de una nueva venta en el punto de venta, calculando dinámicamente su [subtotal].
+ */
 class ItemVenta {
   String productoId;
   String nombre;
@@ -261,6 +301,9 @@ class ItemVenta {
 
   double get subtotal => (precioUnitario * cantidad) - descuento;
 
+  /**
+   * Serializa el artículo del carrito incluyendo el [subtotal] calculado.
+   */
   Map<String, dynamic> toJson() {
     return {
       'producto_id': productoId,
@@ -274,6 +317,9 @@ class ItemVenta {
     };
   }
 
+  /**
+   * Construye un [ItemVenta] a partir de un mapa JSON.
+   */
   factory ItemVenta.fromJson(Map<String, dynamic> json) {
     return ItemVenta(
       productoId: json['producto_id'] ?? '',

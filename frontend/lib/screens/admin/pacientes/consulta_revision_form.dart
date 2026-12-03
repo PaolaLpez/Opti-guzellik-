@@ -1,14 +1,18 @@
-// [OP-10] Formulario adaptado para consulta pedi醫rica y revisiones subsecuentes
-// Criterios de Aceptaci髇:
-// 1. Formulario de infantes incluye datos del tutor y pruebas de fijaci髇.
-// 2. Formulario de revisi髇 subsecuente permite comparar con la graduaci髇 anterior.
-// 3. Secci髇 de notas cl韓icas y recomendaciones para padres de familia.
+/**
+ * @fileoverview Formulario de consulta de revisi贸n subsecuente para adultos e infantes (OP-10).
+ * Permite registrar seguimiento cl铆nico r谩pido: motivo, agudeza visual comparativa,
+ * graduaci贸n final (RX) actualizada, diagn贸stico y recomendaciones.
+ */
 import 'package:flutter/material.dart';
 import '../../../utils/colors.dart';
 import '../../../services/paciente_service.dart';
 import '../../../widgets/forms/index.dart';
 import '../../../widgets/pacientes/agudeza_visual_widget.dart';
 
+/**
+ * Pantalla de revisi贸n cl铆nica subsecuente asociada a [pacienteId].
+ * Adapta su encabezado y registro seg煤n [tipoPaciente] ('adulto' o 'infante').
+ */
 class ConsultaRevisionForm extends StatefulWidget {
   final String pacienteId;
   final String tipoPaciente; // 'adulto' o 'infante'
@@ -69,6 +73,10 @@ class _ConsultaRevisionFormState extends State<ConsultaRevisionForm> {
     super.dispose();
   }
 
+  /**
+   * Valida los datos de seguimiento, construye el documento de consulta marcado con
+   * `esRevision: true` y lo registra mediante [PacienteService.addConsulta].
+   */
   Future<void> _guardarRevision() async {
     if (!_formKey.currentState!.validate()) return;
 

@@ -1,6 +1,16 @@
+/**
+ * @fileoverview Selector desplegable genérico para formularios de Óptica Güzellik.
+ * Envuelve [DropdownButtonFormField] con la identidad visual corporativa, etiqueta superior,
+ * icono prefijo opcional y soporte completo de validación de formularios.
+ */
 import 'package:flutter/material.dart';
 import '../../utils/colors.dart';
 
+/**
+ * Widget desplegable reutilizable y tipado (`<T>`) integrado con [Form].
+ * Permite seleccionar un valor de [items] aplicando bordes redondeados, sombra sutil
+ * y validación opcional mediante [validator].
+ */
 class CustomDropdown<T> extends StatelessWidget {
   final T? value;
   final String label;

@@ -1,13 +1,23 @@
+/**
+ * @fileoverview Pantalla de configuración de cuenta para el módulo administrativo de Óptica Güzellik.
+ * Permite al usuario autenticado actualizar su propia contraseña aplicando reglas
+ * mínimas de complejidad y consumiendo [AuthService.changePassword].
+ */
+
 import 'package:flutter/material.dart';
 import '../../utils/colors.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/forms/index.dart';
 
+/**
+ * Vista de configuración de seguridad personal del usuario autenticado.
+ */
 class ConfiguracionScreen extends StatefulWidget {
   @override
   _ConfiguracionScreenState createState() => _ConfiguracionScreenState();
 }
 
+/** Estado de [ConfiguracionScreen] que gestiona el formulario de cambio de contraseña. */
 class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
   final _formKey = GlobalKey<FormState>();
   final _passwordActualController = TextEditingController();
@@ -27,6 +37,10 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
     super.dispose();
   }
 
+  /**
+   * Valida la política de seguridad de la nueva contraseña: mínimo 8 caracteres,
+   * al menos una letra y al menos un dígito numérico.
+   */
   String? _validarPasswordNueva(String? value) {
     if (value == null || value.isEmpty) {
       return 'La nueva contraseña es requerida';
@@ -43,6 +57,7 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
     return null;
   }
 
+  /** Despliega un [SnackBar] flotante con retroalimentación de éxito o error. */
   void _mostrarMensaje(String mensaje, bool esExito) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -54,6 +69,10 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
     );
   }
 
+  /**
+   * Valida el formulario y envía la solicitud de cambio de contraseña a
+   * [AuthService.changePassword], limpiando los campos si la operación es exitosa.
+   */
   Future<void> _cambiarPassword() async {
     if (!_formKey.currentState!.validate()) return;
 

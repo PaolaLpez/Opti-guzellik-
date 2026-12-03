@@ -1,10 +1,19 @@
 /**
- * Genera hash bcrypt para crear/actualizar usuarios en la BD.
- * Uso (no guardes la contraseña en el código):
+ * @fileoverview Utilidad CLI para generar hashes bcrypt de contraseñas en Óptica Güzellik.
+ * Permite crear o rotar credenciales de usuarios en base de datos sin almacenar
+ * contraseñas en texto plano dentro del repositorio.
+ *
+ * Uso:
  *   node generate_hash.js "TuContraseñaSegura123"
  */
 const bcrypt = require('bcryptjs');
 
+/**
+ * Lee la contraseña desde los argumentos de línea de comandos, valida una longitud
+ * mínima de 8 caracteres y emite por stdout su hash bcrypt con factor de costo 12.
+ *
+ * @returns {Promise<void>}
+ */
 async function main() {
   const password = process.argv[2];
   if (!password || password.length < 8) {

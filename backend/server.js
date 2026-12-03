@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Punto de entrada principal del servidor HTTP de Óptica Güzellik.
+ * Configura la resolución DNS para MongoDB Atlas, valida variables de entorno críticas,
+ * aplica middlewares de seguridad (Helmet, CORS, rate limiting, límite de payload),
+ * conecta con MongoDB y monta todas las rutas de la API REST junto al manejo global de errores.
+ */
+
 require('dotenv').config();
 
 // En algunas configuraciones de Windows, el resolver de DNS de Node.js no
@@ -8,6 +15,7 @@ require('dns').setServers(['8.8.8.8', '8.8.4.4']);
 
 const { assertRequiredEnv } = require('./middleware/envGuard');
 
+// Aborta el arranque inmediatamente si faltan variables críticas (MONGODB_URI, JWT_SECRET).
 try {
   assertRequiredEnv();
 } catch (e) {

@@ -1,5 +1,16 @@
+/**
+ * @fileoverview Modelo Mongoose de `Producto` para el catálogo e inventario de Óptica Güzellik.
+ * Soporta las cuatro categorías principales (`armazon`, `mica`, `lente_contacto`, `accesorio`)
+ * con código único, estructura de precios, control de stock mínimo y subdocumentos técnicos
+ * específicos por categoría.
+ */
+
 const mongoose = require('mongoose');
 
+/**
+ * Esquema de producto óptico con metadatos generales, precios de costo/venta,
+ * umbrales de inventario y atributos especializados por tipo de artículo.
+ */
 const productoSchema = new mongoose.Schema({
   tipo: { 
     type: String, 

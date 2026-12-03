@@ -1,14 +1,18 @@
-// [OP-09] Historia cl韓ica y examen optom閠rico integral
-// Criterios de Aceptaci髇:
-// 1. Registro de s韓tomas y antecedentes patol骻icos (diabetes, hipertensi髇, alergias).
-// 2. Tabla de Agudeza Visual (lejana, cerca, con/sin lentes, estenopeica).
-// 3. Refracci髇 final por ojo: Esfera, Cilindro, Eje, Adici髇 y Distancia Pupilar (DNP).
-// 4. Formularios con secciones colapsables o tabs para agilizar la captura en consulta.
+/**
+ * @fileoverview Formulario de historia cl铆nica y examen optom茅trico integral para adultos (OP-09).
+ * Organiza la captura en secciones colapsables: datos b谩sicos, s铆ntomas, antecedentes patol贸gicos,
+ * tabla de agudeza visual, RX anterior, cover test, salud ocular, refracci贸n subjetiva,
+ * DNP/altura, puntos de Worth, graduaci贸n final (RX) y diagn贸stico con recomendaciones.
+ */
 import 'package:flutter/material.dart';
 import '../../../utils/colors.dart';
 import '../../../services/paciente_service.dart';
 import '../../../widgets/forms/index.dart';
 
+/**
+ * Pantalla de formulario cl铆nico para registrar una nueva consulta optom茅trica de adulto.
+ * Recibe el [pacienteId] al que se asociar谩 la consulta en el expediente.
+ */
 class ConsultaAdultoForm extends StatefulWidget {
   final String pacienteId;
 
@@ -208,6 +212,11 @@ class _ConsultaAdultoFormState extends State<ConsultaAdultoForm> {
     super.dispose();
   }
 
+  /**
+   * Valida los campos obligatorios, ensambla el objeto cl铆nico completo (s铆ntomas,
+   * antecedentes, tablas de agudeza visual, pruebas binoculares y RX final) y lo
+   * persiste en el backend mediante [PacienteService.addConsulta].
+   */
   Future<void> _guardarConsulta() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -746,6 +755,10 @@ class _ConsultaAdultoFormState extends State<ConsultaAdultoForm> {
 
   // SECCI脫N 4: AV Tabla
   // SECCI脫N 4: AV Tabla - VERSI脫N CORREGIDA
+  /**
+   * Construye la secci贸n colapsable de la tabla de Agudeza Visual (lejana, cerca,
+   * sin lentes, con lentes y estenopeica) para ojo derecho (OD), izquierdo (OI) y ambos (AO).
+   */
   Widget _buildSeccionAVTabla() {
     return GestureDetector(
       onTap: () {
@@ -1285,6 +1298,10 @@ class _ConsultaAdultoFormState extends State<ConsultaAdultoForm> {
   }
 
   // SECCI脫N 11: RX Final
+  /**
+   * Construye la secci贸n de prescripci贸n 贸ptica final (RX Final) por ojo:
+   * Esfera, Cilindro, Eje, Adici贸n, Agudeza Visual y Distancia Nasopupilar (DNP).
+   */
   Widget _buildSeccionRXFinal() {
     return GestureDetector(
       onTap: () {

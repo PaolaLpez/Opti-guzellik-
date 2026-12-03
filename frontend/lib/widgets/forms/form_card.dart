@@ -1,6 +1,14 @@
+/**
+ * @fileoverview Contenedor tipo tarjeta para agrupar secciones de formularios en Óptica Güzellik.
+ * Provee fondo blanco, bordes redondeados, recorte anti-aliasing y sombra institucional suave.
+ */
 import 'package:flutter/material.dart';
 import '../../utils/colors.dart';
 
+/**
+ * Tarjeta contenedora reutilizable que estandariza la presentación visual de bloques
+ * de formulario y listados. Permite sobreescribir el relleno interno mediante [padding].
+ */
 class FormCard extends StatelessWidget {
   final Widget child;
   final EdgeInsets? padding;

@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Enrutador de catálogo e inventario (`/api/productos`) para Óptica Güzellik.
+ * Aplica autenticación JWT en todas las rutas, autorización diferenciada por rol
+ * (`esAdminOEmpleado` para alta/edición/stock y `esAdmin` para desactivación) y validación
+ * de ObjectId y esquemas de entrada.
+ */
+
 const express = require('express');
 const router = express.Router();
 const productoController = require('../controllers/productoController');
@@ -31,6 +38,7 @@ router.put(
   handleValidationErrors,
   productoController.updateProducto
 );
+/** DELETE /api/productos/:id — Desactivación lógica reservada exclusivamente a administradores. */
 router.delete('/:id', verificarToken, esAdmin, mongoIdParam(), productoController.deleteProducto);
 router.patch('/:id/stock', verificarToken, esAdminOEmpleado, mongoIdParam(), productoController.updateStock);
 router.patch('/:id/toggle', verificarToken, esAdminOEmpleado, mongoIdParam(), productoController.toggleActivo);

@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Pantalla de reportes, estadísticas y valuación de inventario para Óptica Güzellik.
+ * Consulta métricas de ventas por rango de fechas, rendimiento por empleado, productos
+ * más vendidos, alertas de stock bajo y valuación de inventario, permitiendo exportar
+ * tanto reportes de ventas como inventario a PDF y Excel mediante [ExportService].
+ */
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../utils/colors.dart';
@@ -11,11 +18,15 @@ import '../../../services/export_service.dart';
 import '../../../services/producto_service.dart';
 import '../../../models/productos/producto_model.dart';
 
+/**
+ * Vista analítica del módulo administrativo con gráficas, tablas y exportación.
+ */
 class ReportesScreen extends StatefulWidget {
   @override
   _ReportesScreenState createState() => _ReportesScreenState();
 }
 
+/** Estado de [ReportesScreen] que orquesta la carga paralela de indicadores y exportaciones. */
 class _ReportesScreenState extends State<ReportesScreen> {
   bool _isLoading = true;
   String? _errorMessage;
@@ -41,6 +52,7 @@ class _ReportesScreenState extends State<ReportesScreen> {
     _cargarTodosLosReportes();
   }
 
+  /** Genera y descarga/comparte el reporte de ventas del periodo seleccionado en PDF. */
   Future<void> _exportarPDF() async {
     if (_resumenVentas == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -71,6 +83,7 @@ class _ReportesScreenState extends State<ReportesScreen> {
     }
   }
 
+  /** Genera y descarga/comparte el reporte de ventas del periodo seleccionado en Excel. */
   Future<void> _exportarExcel() async {
     if (_resumenVentas == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -100,6 +113,10 @@ class _ReportesScreenState extends State<ReportesScreen> {
     }
   }
 
+  /**
+   * Ejecuta en paralelo todas las consultas de reportes e inventario vía [Future.wait]
+   * para minimizar la latencia de carga al abrir la pantalla o cambiar de rango.
+   */
   Future<void> _cargarTodosLosReportes() async {
     setState(() {
       _isLoading = true;
@@ -208,6 +225,7 @@ class _ReportesScreenState extends State<ReportesScreen> {
     }
   }
 
+  /** Abre el selector de rango de fechas y recarga todos los reportes si el usuario confirma. */
   Future<void> _seleccionarRangoFechas() async {
     final DateTimeRange? rango = await showDateRangePicker(
       context: context,

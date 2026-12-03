@@ -1,12 +1,18 @@
-// [OP-11] Carrito de venta y selección de productos
-// Criterios de Aceptación:
-// 1. Selección ágil de productos desde el catálogo con tarjeta POS.
-// 2. Carrito de compra reactivo con control de cantidades y eliminación de ítems.
-// 3. Cálculo dinámico de subtotales y total acumulado de la venta.
+/**
+ * @fileoverview Widget de renglÃ³n del carrito de compras para el Punto de Venta en Ã“ptica GÃ¼zellik.
+ * Muestra un artÃ­culo agregado ([ItemVenta]) con controles de incremento/decremento restringidos
+ * por [stockMaximo], ediciÃ³n de descuento por Ã­tem, subtotal calculado y eliminaciÃ³n (OP-11).
+ */
 import 'package:flutter/material.dart';
 import '../../utils/colors.dart';
 import '../../models/ventas/venta_model.dart';
 
+/**
+ * Tarjeta interactiva de un Ã­tem dentro del carrito de venta.
+ * Protege la integridad del inventario impidiendo superar [stockMaximo] o bajar de 1 unidad,
+ * y delega las mutaciones al estado del POS mediante [onCantidadChanged], [onEliminar]
+ * y [onEditarDescuento].
+ */
 class CarritoWidget extends StatelessWidget {
   final ItemVenta item;
   final int stockMaximo;

@@ -1,9 +1,18 @@
+/**
+ * @fileoverview Formulario de edición de datos generales del paciente para Óptica Güzellik.
+ * Permite actualizar nombre completo, teléfono y observaciones de un [Paciente]
+ * existente mediante [PacienteService.updatePaciente].
+ */
+
 import 'package:flutter/material.dart';
 import '../../../utils/colors.dart';
 import '../../../services/paciente_service.dart';
 import '../../../models/pacientes/paciente_model.dart';
 import '../../../widgets/forms/index.dart';
 
+/**
+ * Pantalla de formulario para modificar los datos básicos del [paciente] recibido.
+ */
 class EditarPacienteForm extends StatefulWidget {
   final Paciente paciente;
 
@@ -13,6 +22,7 @@ class EditarPacienteForm extends StatefulWidget {
   _EditarPacienteFormState createState() => _EditarPacienteFormState();
 }
 
+/** Estado de [EditarPacienteForm] que gestiona controladores y persistencia de cambios. */
 class _EditarPacienteFormState extends State<EditarPacienteForm> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nombreController;
@@ -37,6 +47,10 @@ class _EditarPacienteFormState extends State<EditarPacienteForm> {
     super.dispose();
   }
 
+  /**
+   * Valida el formulario y actualiza los datos del paciente en el backend con
+   * [PacienteService.updatePaciente], devolviendo `true` en el pop al finalizar.
+   */
   Future<void> _guardar() async {
     if (!_formKey.currentState!.validate()) return;
 

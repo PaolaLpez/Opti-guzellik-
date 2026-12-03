@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Pantalla de cobro, descuentos y finalización de venta (POS) para Óptica Güzellik.
+ * Permite asociar un paciente, aplicar descuentos globales o por línea con prorrateo
+ * proporcional, registrar pagos simples o mixtos con cálculo de cambio/saldo pendiente,
+ * persistir la venta vía [VentaService.createVenta] y generar el ticket de compra.
+ */
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../utils/colors.dart';
@@ -10,6 +17,10 @@ import '../../../models/ventas/venta_model.dart';
 import '../../../services/export_service.dart';
 import '../../../utils/venta_estados.dart';
 
+/**
+ * Pantalla de cierre de venta que recibe los artículos del [carrito] y sus totales
+ * iniciales desde el punto de venta.
+ */
 class PagoScreen extends StatefulWidget {
   final List<ItemVenta> carrito;
   final double subtotal;
@@ -28,6 +39,7 @@ class PagoScreen extends StatefulWidget {
   _PagoScreenState createState() => _PagoScreenState();
 }
 
+/** Estado de [PagoScreen] encargado del cálculo financiero, búsqueda de cliente y registro de venta. */
 class _PagoScreenState extends State<PagoScreen> {
   bool _isLoading = false;
   
@@ -68,6 +80,11 @@ class _PagoScreenState extends State<PagoScreen> {
 
   double _round2(double x) => double.parse(x.toStringAsFixed(2));
 
+  /**
+   * Prorratea [montoDescuento] proporcionalmente al importe bruto de cada línea
+   * del carrito y ajusta centavos residuales en el último artículo para evitar
+   * descuadres por redondeo.
+   */
   void _distribuirDescuentoTotal(double montoDescuento) {
     final items = widget.carrito;
     if (items.isEmpty) return;
@@ -201,6 +218,11 @@ class _PagoScreenState extends State<PagoScreen> {
     );
   }
 
+  /**
+   * Recalcula [_anticipo], [_cambio] y [_saldoPendiente] según la [_formaPago]
+   * seleccionada. En pagos en efectivo o mixtos, el cambio solo puede generarse
+   * a partir del monto recibido en efectivo.
+   */
   void _recalcularSaldoInterno() {
     _cambio = 0;
     if (_formaPago == 'efectivo') {
@@ -253,6 +275,7 @@ class _PagoScreenState extends State<PagoScreen> {
     setState(_recalcularSaldoInterno);
   }
 
+  /** Consulta pacientes coincidentes con [query] mediante [PacienteService.buscarPacientes]. */
   Future<void> _buscarPacientes(String query) async {
     if (query.isEmpty) {
       setState(() {
@@ -439,6 +462,11 @@ class _PagoScreenState extends State<PagoScreen> {
     return _estado;
   }
 
+  /**
+   * Valida carrito y pago, construye el payload completo de la venta (incluyendo
+   * desglose de pago mixto e historial inicial de estados) y la registra con
+   * [VentaService.createVenta], mostrando al finalizar el diálogo de confirmación.
+   */
   Future<void> _finalizarVenta() async {
     if (widget.carrito.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(

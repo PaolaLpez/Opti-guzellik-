@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Pantalla de gestión de empleados para el módulo administrativo de Óptica Güzellik.
+ * Lista el personal registrado con búsqueda por nombre o correo, filtrado de cuentas
+ * inactivas y acciones de creación, edición, activación/desactivación y eliminación.
+ */
+
 import 'package:flutter/material.dart';
 import '../../utils/colors.dart';
 import '../../services/empleado_service.dart';
@@ -5,11 +11,15 @@ import '../../models/empleado.dart';
 import '../../widgets/forms/form_card.dart';
 import 'empleado_form.dart';
 
+/**
+ * Vista de administración del catálogo de empleados y sus permisos de acceso.
+ */
 class EmpleadosScreen extends StatefulWidget {
   @override
   _EmpleadosScreenState createState() => _EmpleadosScreenState();
 }
 
+/** Estado de [EmpleadosScreen] que gestiona carga, filtrado y operaciones CRUD. */
 class _EmpleadosScreenState extends State<EmpleadosScreen> {
   List<Empleado> _empleados = [];
   bool _isLoading = true;
@@ -23,6 +33,7 @@ class _EmpleadosScreenState extends State<EmpleadosScreen> {
     _cargarEmpleados();
   }
 
+  /** Obtiene la lista completa de empleados desde [EmpleadoService.getEmpleados]. */
   Future<void> _cargarEmpleados() async {
     setState(() {
       _isLoading = true;
@@ -43,6 +54,10 @@ class _EmpleadosScreenState extends State<EmpleadosScreen> {
     }
   }
 
+/**
+ * Aplica los filtros activos de estado (`_mostrarInactivos`) y búsqueda textual
+ * por nombre o correo electrónico sobre [_empleados].
+ */
 List<Empleado> get _empleadosFiltrados {
   var resultados = _empleados;
 
@@ -64,6 +79,7 @@ List<Empleado> get _empleadosFiltrados {
   return resultados;
 }
 
+  /** Navega a [EmpleadoForm] en modo creación y recarga el listado si se guardó. */
   void _nuevoEmpleado() async {
     final result = await Navigator.push(
       context,
@@ -74,6 +90,7 @@ List<Empleado> get _empleadosFiltrados {
     }
   }
 
+  /** Navega a [EmpleadoForm] en modo edición para el [empleado] indicado. */
   void _editarEmpleado(Empleado empleado) async {
     final result = await Navigator.push(
       context,
@@ -84,6 +101,7 @@ List<Empleado> get _empleadosFiltrados {
     }
   }
 
+  /** Alterna el estado activo/inactivo del [empleado] para habilitar o revocar acceso. */
   Future<void> _toggleActivo(Empleado empleado) async {
     try {
       await EmpleadoService.toggleActivo(empleado.id, !empleado.activo);
@@ -98,6 +116,10 @@ List<Empleado> get _empleadosFiltrados {
     }
   }
 
+  /**
+   * Solicita confirmación explícita antes de eliminar permanentemente al [empleado]
+   * en el backend mediante [EmpleadoService.deleteEmpleado].
+   */
   Future<void> _eliminarEmpleado(Empleado empleado) async {
     final confirm = await showDialog<bool>(
       context: context,

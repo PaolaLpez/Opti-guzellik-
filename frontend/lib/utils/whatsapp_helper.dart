@@ -1,9 +1,20 @@
+/**
+ * @fileoverview Helper para iniciar conversaciones de WhatsApp con pacientes y
+ * clientes de Óptica Güzellik mediante enlaces profundos `wa.me`.
+ */
+
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/**
+ * Normaliza números telefónicos mexicanos y abre la aplicación externa de WhatsApp
+ * con un mensaje de saludo prellenado.
+ */
 class WhatsAppHelper {
-  /// Limpia el teléfono guardado y le antepone el código de país (52,
-  /// México) si hace falta, para que el enlace de WhatsApp lo reconozca.
+  /**
+   * Elimina caracteres no numéricos de [telefono] y antepone el código de país de
+   * México (`52`) cuando tiene 10 dígitos; retorna `null` si no contiene dígitos.
+   */
   static String? _formatearTelefono(String telefono) {
     final digitos = telefono.replaceAll(RegExp(r'[^0-9]'), '');
     if (digitos.isEmpty) return null;
@@ -12,8 +23,11 @@ class WhatsAppHelper {
     return digitos;
   }
 
-  /// Abre WhatsApp con el número del paciente/cliente y un mensaje
-  /// predeterminado ya escrito, listo para revisar y enviar.
+  /**
+   * Abre WhatsApp con el [telefono] del paciente/cliente [nombre] y un saludo
+   * prellenado listo para enviar. Muestra un [SnackBar] si el número es inválido
+   * o si el sistema no puede abrir la aplicación externa.
+   */
   static Future<void> contactar(
     BuildContext context, {
     required String telefono,

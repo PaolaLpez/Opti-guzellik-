@@ -1,5 +1,16 @@
+/**
+ * @fileoverview Reglas de validación (`express-validator`) para la administración de cuentas
+ * de usuario (`/api/usuarios`) en Óptica Güzellik. Aplica políticas de contraseña segura,
+ * validación de roles permitidos y sanitización de datos de contacto.
+ */
+
 const { body } = require('express-validator');
 
+/**
+ * Validadores para `POST /api/usuarios`.
+ * Exige nombre válido, correo normalizado, contraseña alfanumérica de 8 a 128 caracteres
+ * y valida rol (`admin` | `empleado`) y teléfono opcionales.
+ */
 const createUsuarioValidators = [
   body('nombre')
     .trim()
@@ -40,6 +51,11 @@ const createUsuarioValidators = [
     .withMessage('Teléfono con formato no permitido'),
 ];
 
+/**
+ * Validadores parciales para `PUT /api/usuarios/:id`.
+ * Permite edición selectiva de campos e incluye validación opcional de `password`
+ * para el restablecimiento manual por parte del administrador.
+ */
 const updateUsuarioValidators = [
   body('nombre')
     .optional()

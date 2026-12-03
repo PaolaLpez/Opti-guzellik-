@@ -1,5 +1,14 @@
 /**
- * Falla rápido si faltan variables críticas (evita arrancar con JWT débil o sin BD).
+ * @fileoverview Validador de variables de entorno críticas al arranque del backend
+ * de Óptica Güzellik. Implementa fail-fast para evitar iniciar sin conexión a MongoDB
+ * o con un secreto JWT ausente o débil en producción.
+ */
+
+/**
+ * Verifica que `MONGODB_URI` y `JWT_SECRET` estén definidos y no vacíos, y exige
+ * una longitud mínima de 24 caracteres para `JWT_SECRET` cuando `NODE_ENV === 'production'`.
+ *
+ * @throws {Error} Si falta alguna variable requerida o si el secreto JWT es débil en producción.
  */
 function assertRequiredEnv() {
   const missing = [];
