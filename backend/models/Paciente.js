@@ -1,6 +1,12 @@
+/**
+ * @fileoverview Modelo Mongoose de `Paciente` y subesquemas de historial clínico optométrico
+ * para Óptica Güzellik. Modela tanto datos demográficos y vínculos con ventas como el
+ * expediente embebido de consultas iniciales, revisiones y evaluaciones pediátricas.
+ */
+
 const mongoose = require('mongoose');
 
-// Esquema para síntomas (checkboxes)
+/** Subesquema de síntomas oculares generales reportados en consulta de adulto. */
 const sintomasSchema = new mongoose.Schema({
   enrojecimiento: { type: Boolean, default: false },
   dificultadNoche: { type: Boolean, default: false },
@@ -15,7 +21,7 @@ const sintomasSchema = new mongoose.Schema({
   otros: String
 }, { _id: false });
 
-// Esquema para antecedentes personales
+/** Subesquema de antecedentes médicos personales y uso previo de corrección óptica. */
 const antecedentesSchema = new mongoose.Schema({
   alergias: { type: Boolean, default: false },
   especificacionAlergias: String,
@@ -28,7 +34,7 @@ const antecedentesSchema = new mongoose.Schema({
   ultimaValoracion: String
 }, { _id: false });
 
-// Esquema para tabla AV (Agudeza Visual)
+/** Subesquema de tabla completa de Agudeza Visual (lejana, cercana, con/sin lentes y estenopeica). */
 const avTablaSchema = new mongoose.Schema({
   lejana: { od: String, oi: String },
   cerca: { od: String, oi: String },
@@ -38,14 +44,14 @@ const avTablaSchema = new mongoose.Schema({
   estenopeica: { od: String, oi: String }
 }, { _id: false });
 
-// Agudeza visual como campo independiente (usado en revisiones)
+/** Subesquema compacto de Agudeza Visual utilizado en formularios de revisión. */
 const agudezaVisualSchema = new mongoose.Schema({
   sin_lentes: { od: String, oi: String, ao: String },
   con_lentes: { od: String, oi: String, ao: String },
   estenopeica: { od: String, oi: String }
 }, { _id: false });
 
-// Esquema para RX Anterior
+/** Subesquema de prescripción (RX) anterior para ojo derecho (OD) e izquierdo (OI). */
 const rxAnteriorSchema = new mongoose.Schema({
   od: {
     esf: String,
@@ -65,7 +71,7 @@ const rxAnteriorSchema = new mongoose.Schema({
   }
 }, { _id: false });
 
-// Síntomas específicos de consulta infantil
+/** Subesquema de síntomas específicos para consultas optométricas infantiles. */
 const sintomasInfanteSchema = new mongoose.Schema({
   enrojecimiento: { type: Boolean, default: false },
   comezon: { type: Boolean, default: false },
@@ -84,7 +90,7 @@ const sintomasInfanteSchema = new mongoose.Schema({
   otros: String
 }, { _id: false });
 
-// Antecedentes personales específicos de consulta infantil
+/** Subesquema de antecedentes clínicos específicos para pacientes infantiles. */
 const antecedentesInfanteSchema = new mongoose.Schema({
   diabetico: { type: Boolean, default: false },
   hipertenso: { type: Boolean, default: false },
@@ -93,25 +99,25 @@ const antecedentesInfanteSchema = new mongoose.Schema({
   especifiqueAlergias: String
 }, { _id: false });
 
-// Esquema para Cover Test
+/** Subesquema para resultados de prueba Cover Test (visión lejana y cercana). */
 const coverTestSchema = new mongoose.Schema({
   lejos: String,
   cerca: String
 }, { _id: false });
 
-// Esquema para Salud Ocular
+/** Subesquema para observaciones de salud ocular por ojo (OD/OI). */
 const saludOcularSchema = new mongoose.Schema({
   od: String,
   oi: String
 }, { _id: false });
 
-// Esquema para Oftalmoscopía
+/** Subesquema para hallazgos de oftalmoscopía por ojo (OD/OI). */
 const oftalmoscopiaSchema = new mongoose.Schema({
   od: String,
   oi: String
 }, { _id: false });
 
-// Esquema para Subjetivo
+/** Subesquema para refracción subjetiva (esfera, cilindro, eje, adición y AV) por ojo. */
 const subjetivoSchema = new mongoose.Schema({
   od: {
     esf: String,
@@ -129,13 +135,13 @@ const subjetivoSchema = new mongoose.Schema({
   }
 }, { _id: false });
 
-// Esquema para DNP y Altura
+/** Subesquema de Distancia Nasopupilar (DNP) y altura de oblea por ojo. */
 const dnpAlturaSchema = new mongoose.Schema({
   od: { dnp: String, altura: String },
   oi: { dnp: String, altura: String }
 }, { _id: false });
 
-// Esquema para RX Final
+/** Subesquema de graduación final prescrita (RX Final) para OD y OI. */
 const rxFinalSchema = new mongoose.Schema({
   od: {
     esf: String,
@@ -155,23 +161,21 @@ const rxFinalSchema = new mongoose.Schema({
   }
 }, { _id: false });
 
-// ESQUEMA PRINCIPAL DE CONSULTA (ACTUALIZADO)
+/**
+ * Subesquema principal de consulta optométrica embebida en el expediente del paciente.
+ * Soporta consultas de adultos, revisiones (`esRevision`) y consultas pediátricas (`tipoPaciente: 'infante'`).
+ */
 const consultaSchema = new mongoose.Schema({
-  // Información básica
   fecha: { type: Date, default: Date.now },
   especialista: String,
   motivoConsulta: String,
   
-  // Tipo de paciente (adulto/infante)
   tipoPaciente: { type: String, enum: ['adulto', 'infante'], default: 'adulto' },
   
-  // Síntomas
   sintomas: sintomasSchema,
   
-  // Antecedentes personales
   antecedentes: antecedentesSchema,
   
-  // Tablas clínicas
   avTabla: avTablaSchema,
   rxAnterior: rxAnteriorSchema,
   coverTest: coverTestSchema,
@@ -183,18 +187,15 @@ const consultaSchema = new mongoose.Schema({
   puntosWorth: String,
   rxFinal: rxFinalSchema,
   
-  // Diagnóstico y recomendaciones (los que ya teníamos)
   diagnostico: String,
   recomendaciones: String,
   notasAdicionales: String,
   productosRecetados: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Producto' }],
 
-  // Marcador explícito de revisión (vs. consulta inicial)
   esRevision: { type: Boolean, default: false },
-  // Agudeza visual enviada como campo independiente (formulario de revisión)
   agudezaVisual: agudezaVisualSchema,
 
-  // Campos específicos de la consulta infantil
+  // Campos específicos de la evaluación optométrica infantil
   padreTutor: String,
   edad: Number,
   telefono: String,
@@ -214,7 +215,10 @@ const consultaSchema = new mongoose.Schema({
   tratamientoPatologia: String
 });
 
-// Esquema de Paciente (se mantiene igual)
+/**
+ * Esquema principal de `Paciente` con datos de contacto, expediente de consultas
+ * embebidas, referencias a ventas asociadas y bandera `activo` para borrado lógico.
+ */
 const pacienteSchema = new mongoose.Schema({
   fecha_registro: { type: Date, default: Date.now },
   nombre: { type: String, required: true },

@@ -1,6 +1,15 @@
+/**
+ * @fileoverview Botón reutilizable con estética corporativa para formularios de Óptica Güzellik.
+ * Soporta variantes sólida y contorneada (`isOutlined`), estado de carga con spinner,
+ * icono opcional y transiciones suaves al pasar el puntero (hover).
+ */
 import 'package:flutter/material.dart';
 import '../../utils/colors.dart';
 
+/**
+ * Botón primario/secundario estandarizado para pantallas y formularios de la aplicación.
+ * Deshabilita automáticamente el callback [onPressed] mientras [isLoading] es `true`.
+ */
 class CustomButton extends StatefulWidget {
   final String text;
   final VoidCallback onPressed;
@@ -97,6 +106,10 @@ class _CustomButtonState extends State<CustomButton> {
     );
   }
 
+  /**
+   * Resuelve el contenido interno del botón según su estado: indicador de progreso
+   * cuando [widget.isLoading] está activo, fila de icono + texto o etiqueta simple.
+   */
   Widget _buildChild(Color color) {
     if (widget.isLoading) {
       return SizedBox(

@@ -1,15 +1,20 @@
-// [OP-06] Filtros interactivos por categoría y barra de búsqueda en Flutter
-// Criterios de Aceptación:
-// 1. Chips o pestañas para filtrar por tipo de producto (armazones, micas, lentes de contacto, accesorios).
-// 2. Campo de búsqueda reactivo por nombre, código o marca.
-// 3. Mensaje amigable cuando no haya coincidencias con el filtro aplicado.
-
+/**
+ * @fileoverview Catálogo interactivo de productos para el módulo de empleados en Óptica Güzellik.
+ * Implementa búsqueda reactiva por nombre/marca/código, chips de filtrado por categoría
+ * (armazones, micas, lentes de contacto, accesorios), cuadrícula responsiva (OP-05 / OP-06),
+ * indicadores visuales de disponibilidad de stock y operaciones CRUD mediante [ProductoForm].
+ */
 import 'package:flutter/material.dart';
 import '../../../utils/colors.dart';
 import '../../../services/producto_service.dart';
 import '../../../models/productos/producto_model.dart';
 import '../../admin/productos/producto_form.dart';
 
+/**
+ * Pantalla de administración y consulta del catálogo de productos para empleados.
+ * Soporta filtrado combinado en memoria, diseño adaptable por ancho de pantalla
+ * y gestión completa de altas, ediciones y bajas con confirmación.
+ */
 class ProductosEmpleado extends StatefulWidget {
   @override
   _ProductosEmpleadoState createState() => _ProductosEmpleadoState();
@@ -35,6 +40,10 @@ class _ProductosEmpleadoState extends State<ProductosEmpleado> {
     super.dispose();
   }
 
+  /**
+   * Consulta todos los productos activos desde [ProductoService.getProductos]
+   * y actualiza el estado de carga o error de la vista.
+   */
   Future<void> _cargarProductos() async {
     setState(() {
       _isLoading = true;
@@ -55,6 +64,10 @@ class _ProductosEmpleadoState extends State<ProductosEmpleado> {
     }
   }
 
+  /**
+   * Aplica de forma conjunta el filtro de categoría ([_selectedTipo]) y la búsqueda
+   * textual ([_searchQuery]) sobre nombre, marca y código de producto.
+   */
   List<Producto> get _productosFiltrados {
     return _productos.where((p) {
       final matchesTipo = _selectedTipo == 'todos' || p.tipo == _selectedTipo;
@@ -68,6 +81,9 @@ class _ProductosEmpleadoState extends State<ProductosEmpleado> {
     }).toList();
   }
 
+  /**
+   * Restablece la barra de búsqueda y la categoría seleccionada a su estado inicial (`todos`).
+   */
   void _limpiarFiltros() {
     setState(() {
       _searchController.clear();
@@ -76,6 +92,9 @@ class _ProductosEmpleadoState extends State<ProductosEmpleado> {
     });
   }
 
+  /**
+   * Abre [ProductoForm] en modo creación y recarga el catálogo si el guardado fue exitoso.
+   */
   Future<void> _agregarProducto() async {
     final result = await Navigator.push(
       context,
@@ -88,6 +107,9 @@ class _ProductosEmpleadoState extends State<ProductosEmpleado> {
     }
   }
 
+  /**
+   * Abre [ProductoForm] precargado con [producto] para su edición y recarga el catálogo si cambia.
+   */
   Future<void> _editarProducto(Producto producto) async {
     final result = await Navigator.push(
       context,
@@ -100,6 +122,10 @@ class _ProductosEmpleadoState extends State<ProductosEmpleado> {
     }
   }
 
+  /**
+   * Solicita confirmación mediante diálogo antes de eliminar [producto] vía [ProductoService.deleteProducto]
+   * y refresca el inventario al completarse.
+   */
   Future<void> _eliminarProducto(Producto producto) async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -352,6 +378,9 @@ class _ProductosEmpleadoState extends State<ProductosEmpleado> {
     );
   }
 
+  /**
+   * Construye un chip seleccionable ([ChoiceChip]) para filtrar el catálogo por categoría de producto.
+   */
   Widget _buildFilterChip(String tipo, String label, IconData icon) {
     final bool isSelected = _selectedTipo == tipo;
     return ChoiceChip(
@@ -380,7 +409,10 @@ class _ProductosEmpleadoState extends State<ProductosEmpleado> {
     );
   }
 
-  // [OP-05] Card personalizada con imagen, nombre, marca, precio, stock y estados visuales
+  /**
+   * Construye la tarjeta visual de [producto] mostrando imagen o respaldo, badge de categoría,
+   * alerta de agotado/stock bajo, precio de venta y accesos rápidos de edición y eliminación.
+   */
   Widget _buildProductoCard(Producto producto) {
     final bool estaAgotado = producto.stock <= 0;
     final bool stockBajo = !estaAgotado && producto.stock <= producto.stockMinimo;
@@ -566,7 +598,10 @@ class _ProductosEmpleadoState extends State<ProductosEmpleado> {
     );
   }
 
-  // Placeholder elegante cuando no hay imagen
+  /**
+   * Genera un contenedor de respaldo con icono y color temático cuando [producto]
+   * no cuenta con imagen o falla la descarga remota.
+   */
   Widget _buildImagePlaceholder(Producto producto) {
     final color = _getColorForTipo(producto.tipo);
     return Container(
@@ -581,7 +616,10 @@ class _ProductosEmpleadoState extends State<ProductosEmpleado> {
     );
   }
 
-  // Indicador visual de stock
+  /**
+   * Construye la etiqueta semántica de inventario diferenciando entre agotado (rojo),
+   * stock bajo respecto a `stockMinimo` (naranja) y disponible (verde).
+   */
   Widget _buildStockBadge(Producto producto, bool estaAgotado, bool stockBajo) {
     Color bg;
     Color text;

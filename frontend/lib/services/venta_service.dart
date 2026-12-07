@@ -1,18 +1,32 @@
+/**
+ * @fileoverview Servicio HTTP para la gestión del ciclo de vida de ventas en
+ * Óptica Güzellik contra el recurso `/api/ventas` (creación, consulta, abonos y estados).
+ */
+
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/ventas/venta_model.dart';
 import '../utils/app_config.dart';
 
+/**
+ * Encapsula las llamadas autenticadas al backend para operar órdenes de [Venta].
+ */
 class VentaService {
   static String get baseUrl => '${AppConfig.apiBaseUrl}/ventas';
   
+  /**
+   * Recupera el token JWT persistido en [SharedPreferences].
+   */
   static Future<String?> _getToken() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString('token');
   }
 
- // Crear venta
+  /**
+   * Registra una nueva venta (`POST /ventas`) con [ventaData] y retorna la [Venta]
+   * creada incluyendo su folio y saldo calculado por el backend.
+   */
 static Future<Venta> createVenta(Map<String, dynamic> ventaData) async {
   try {
     final token = await _getToken();
@@ -37,7 +51,9 @@ static Future<Venta> createVenta(Map<String, dynamic> ventaData) async {
   }
 }
 
-  // Obtener ventas
+  /**
+   * Obtiene el historial de ventas accesibles para el usuario autenticado (`GET /ventas`).
+   */
   static Future<List<Venta>> getVentas() async {
     try {
       final token = await _getToken();
@@ -60,7 +76,9 @@ static Future<Venta> createVenta(Map<String, dynamic> ventaData) async {
     }
   }
 
-  // Obtener venta por ID
+  /**
+   * Consulta el detalle completo de una venta por su [id] (`GET /ventas/:id`).
+   */
 static Future<Venta> getVentaById(String id) async {
   try {
     final token = await _getToken();
@@ -84,7 +102,10 @@ static Future<Venta> getVentaById(String id) async {
 }
 
 
-// Registrar abono
+/**
+ * Registra un abono parcial o liquidación de [monto] con [formaPago] y [nota]
+ * sobre la venta [ventaId] (`POST /ventas/:id/abono`), retornando la venta actualizada.
+ */
 static Future<Venta> registrarAbono(String ventaId, double monto, String formaPago, String nota) async {
   try {
     final token = await _getToken();
@@ -112,8 +133,10 @@ static Future<Venta> registrarAbono(String ventaId, double monto, String formaPa
   }
 }
 
-  // Actualizar estado de venta
-  // Actualizar estado de venta
+  /**
+   * Actualiza el estado operativo de la venta [ventaId] a [estado] registrando [nota]
+   * en el historial de seguimiento (`PATCH /ventas/:id/estado`).
+   */
 static Future<Venta> updateEstado(String ventaId, String estado, String nota) async {
   try {
     final token = await _getToken();

@@ -1,12 +1,25 @@
-// [OP-02] Servicio de autenticación y consumo de JWT (POST /api/auth/login)
+/**
+ * @fileoverview Servicio de autenticación y gestión de sesión JWT para Óptica Güzellik.
+ * Consume los endpoints de `/api/auth` (inicio de sesión, verificación de token,
+ * cierre de sesión y cambio de contraseña) y sincroniza las credenciales en [AuthStorage].
+ */
+
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../utils/app_config.dart';
 import '../utils/auth_storage.dart';
 
+/**
+ * Encapsula las operaciones de autenticación contra el backend de Óptica Güzellik,
+ * sanitizando los mensajes de error HTTP antes de exponerlos a la interfaz de usuario.
+ */
 class AuthService {
   static String get _baseUrl => AppConfig.apiBaseUrl;
 
+  /**
+   * Extrae un mensaje seguro y legible a partir del código de estado y cuerpo JSON
+   * de error, evitando exponer trazas técnicas y contemplando rate limiting (`429`).
+   */
   static String _messageFromBody(int statusCode, Map<String, dynamic>? data) {
     if (statusCode == 429) {
       return 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.';
@@ -33,6 +46,11 @@ class AuthService {
     return 'Credenciales incorrectas';
   }
 
+  /**
+   * Autentica al usuario en `POST /auth/login` con [email] y [password].
+   * Si el backend responde `200`, persiste el token JWT y los datos del usuario
+   * en [AuthStorage] y retorna `{'success': true, 'user': ...}`.
+   */
   static Future<Map<String, dynamic>> login(String email, String password) async {
     try {
       final response = await http.post(
@@ -86,6 +104,11 @@ class AuthService {
     }
   }
 
+  /**
+   * Verifica la vigencia del token JWT almacenado mediante `GET /auth/verify`.
+   * Actualiza los datos locales del usuario si el token es válido o limpia la sesión
+   * en [AuthStorage] cuando el backend rechaza o invalida la credencial.
+   */
   static Future<Map<String, dynamic>> checkSession() async {
     final token = await AuthStorage.getToken();
         
@@ -134,6 +157,10 @@ class AuthService {
     }
   }
 
+  /**
+   * Recupera desde [AuthStorage] el mapa de datos del usuario autenticado actualmente,
+   * o `null` si no existe sesión persistida.
+   */
   static Future<Map<String, dynamic>?> getCurrentUser() async {
     try {
       final userData = await AuthStorage.getUserData();
@@ -148,10 +175,17 @@ class AuthService {
     }
   }
 
+  /**
+   * Cierra la sesión local eliminando el token JWT y los metadatos del usuario.
+   */
   static Future<void> logout() async {
     await AuthStorage.clearSession();
   }
 
+  /**
+   * Solicita el cambio de contraseña del usuario autenticado (`PUT /auth/cambiar-password`),
+   * enviando [passwordActual] y [passwordNueva] con autorización Bearer.
+   */
   static Future<Map<String, dynamic>> changePassword(
     String passwordActual,
     String passwordNueva,

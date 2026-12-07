@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Panel principal de administración (Dashboard) para Óptica Güzellik.
+ * Orquesta la navegación lateral hacia los módulos de empleados, productos,
+ * pacientes, ventas, reportes y configuración, además de mostrar métricas en
+ * tiempo real de ventas diarias, desglose de pagos y próximas entregas.
+ */
+
 import 'package:flutter/material.dart';
 import '../../../utils/colors.dart';
 import '../../../services/dashboard_service.dart';
@@ -10,11 +17,16 @@ import 'ventas/ventas_screen.dart';
 import '../../../utils/venta_estados.dart';
 import 'configuracion_screen.dart';
 
+/**
+ * Contenedor principal del entorno administrativo con barra lateral fija y
+ * vista dinámica según la sección seleccionada.
+ */
 class AdminDashboard extends StatefulWidget {
   @override
   _AdminDashboardState createState() => _AdminDashboardState();
 }
 
+/** Estado de [AdminDashboard] que coordina la carga de KPIs y la navegación entre módulos. */
 class _AdminDashboardState extends State<AdminDashboard> {
   int _selectedIndex = 0;
 
@@ -42,6 +54,10 @@ class _AdminDashboardState extends State<AdminDashboard> {
     _cargarDatosDashboard();
   }
 
+  /**
+   * Consulta las estadísticas consolidadas del día y del mes mediante
+   * [DashboardService.getDashboardStats], actualizando métricas, ventas y entregas.
+   */
   Future<void> _cargarDatosDashboard() async {
     setState(() {
       _isLoading = true;
@@ -284,6 +300,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
     );
   }
 
+  /** Construye un elemento de navegación del menú lateral sincronizado con [_selectedIndex]. */
   Widget _buildMenuItem(int index, IconData icon, String title) {
     return Container(
       decoration: BoxDecoration(
@@ -320,6 +337,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
     );
   }
 
+  /** Retorna la pantalla correspondiente al módulo seleccionado en la barra lateral. */
   Widget _buildContent() {
     switch (_selectedIndex) {
       case 0:
@@ -341,7 +359,10 @@ class _AdminDashboardState extends State<AdminDashboard> {
     }
   }
 
-  // Panel Principal (Dashboard)
+  /**
+   * Construye la vista de resumen ejecutivo del dashboard: tarjetas KPI responsivas,
+   * desglose de pagos del día, listado de ventas recientes y próximas entregas.
+   */
   Widget _buildPanelPrincipal() {
     if (_isLoading) {
       return Center(
@@ -937,6 +958,10 @@ class _AdminDashboardState extends State<AdminDashboard> {
     );
   }
 
+  /**
+   * Solicita confirmación al usuario, limpia el token y sesión en [AuthStorage]
+   * y redirige a la ruta `/login` eliminando el historial de navegación.
+   */
   void _showLogoutDialog() {
   showDialog(
     context: context,

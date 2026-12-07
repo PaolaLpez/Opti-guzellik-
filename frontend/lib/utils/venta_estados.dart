@@ -1,9 +1,21 @@
+/**
+ * @fileoverview Utilidades de presentación y transición para los estados de una venta
+ * en Óptica Güzellik, alineadas con el esquema `Venta.js` del backend.
+ */
+
 import 'package:flutter/material.dart';
 
-/// Etiquetas y colores para `Venta.estado` (alineado con backend `Venta.js`).
+/**
+ * Mapea los códigos internos de `Venta.estado` a etiquetas legibles en español,
+ * colores de distintivo y la regla de transición automática al liquidar saldo.
+ */
 class VentaEstados {
   VentaEstados._();
 
+  /**
+   * Traduce el código interno [estado] a su etiqueta en español para la interfaz,
+   * retornando `'—'` cuando es nulo.
+   */
   static String etiqueta(String? estado) {
     switch (estado) {
       case 'por_enviar':
@@ -27,6 +39,9 @@ class VentaEstados {
     }
   }
 
+  /**
+   * Retorna el [Color] semántico asignado a [estado] para badges, chips e indicadores.
+   */
   static Color color(String? estado) {
     switch (estado) {
       case 'por_enviar':
@@ -50,8 +65,11 @@ class VentaEstados {
     }
   }
 
-  /// Si la venta queda liquidada: flujo normal pasa a listo para entrega;
-  /// se respetan garantía, cortesía, reproceso y listo_entrega explícitos.
+  /**
+   * Determina el estado resultante al liquidar una venta: el flujo normal
+   * (`por_enviar` o `laboratorio`) avanza a `listo_entrega`, respetando estados
+   * explícitos como `garantia`, `cortesia`, `reproceso` o `listo_entrega`.
+   */
   static String alLiquidar(String seleccionado) {
     if (seleccionado == 'por_enviar' || seleccionado == 'laboratorio') {
       return 'listo_entrega';

@@ -1,12 +1,17 @@
-// [OP-09] Historia cl�nica y examen optom�trico integral
-// Criterios de Aceptaci�n:
-// 1. Registro de s�ntomas y antecedentes patol�gicos (diabetes, hipertensi�n, alergias).
-// 2. Tabla de Agudeza Visual (lejana, cerca, con/sin lentes, estenopeica).
-// 3. Refracci�n final por ojo: Esfera, Cilindro, Eje, Adici�n y Distancia Pupilar (DNP).
-// 4. Formularios con secciones colapsables o tabs para agilizar la captura en consulta.
-  import 'package:flutter/material.dart';
+/**
+ * @fileoverview Widget interactivo para captura de agudeza visual en consultas de Óptica Güzellik.
+ * Permite registrar mediciones de escala Snellen (`20/20` a `20/400`) sin lentes, con lentes
+ * y con agujero estenopeico por ojo (OD, OI, AO), notificando cambios al formulario padre y
+ * calculando automáticamente la comparativa de mejoría visual (OP-09).
+ */
+import 'package:flutter/material.dart';
 import '../../utils/colors.dart';
 
+/**
+ * Componente de formulario clínico para la evaluación de agudeza visual.
+ * Inicializa sus valores desde [initialValue] si existe y emite un mapa estructurado
+ * (`sin_lentes`, `con_lentes`, `estenopeica`) mediante [onChanged] ante cada modificación.
+ */
 class AgudezaVisualWidget extends StatefulWidget {
   final Function(Map<String, dynamic>) onChanged;
   final Map<String, dynamic>? initialValue;
@@ -55,6 +60,10 @@ class _AgudezaVisualWidgetState extends State<AgudezaVisualWidget> {
     }
   }
 
+  /**
+   * Emite el estado consolidado de las tres secciones de agudeza visual
+   * hacia el formulario padre a través de [widget.onChanged].
+   */
   void _notifyChange() {
     widget.onChanged({
       'sin_lentes': sinLentes,
@@ -195,6 +204,10 @@ class _AgudezaVisualWidgetState extends State<AgudezaVisualWidget> {
     );
   }
 
+  /**
+   * Construye una fila de captura con etiqueta ([label]) y selector de escala Snellen
+   * vinculado a la clave [key] dentro de [map].
+   */
   Widget _buildFilaAgudeza(String label, String key, Map<String, String> map) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -249,6 +262,10 @@ class _AgudezaVisualWidgetState extends State<AgudezaVisualWidget> {
     );
   }
 
+  /**
+   * Compara el denominador Snellen de visión sin lentes frente a visión con lentes
+   * en OD y OI para mostrar un indicador orientativo de mejoría clínica.
+   */
   Widget _buildComparacion() {
     // Función para convertir a número para comparar
     double getValorNumerico(String escala) {

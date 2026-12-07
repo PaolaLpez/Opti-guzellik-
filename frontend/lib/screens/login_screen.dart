@@ -1,10 +1,9 @@
-// [OP-02] Pantalla de Login en Flutter y autenticación con JWT
-// Criterios de Aceptación:
-// 1. Valida formato de correo y longitud de contraseña antes de enviar la petición.
-// 2. Consume el endpoint POST /api/auth/login y recibe token JWT con expiración.
-// 3. Almacena el token y datos del usuario localmente (SharedPreferences / AuthStorage).
-// 4. Redirige al dashboard correspondiente según el rol (admin o empleado).
-// 5. Muestra mensajes de error claros ante credenciales incorrectas.
+/**
+ * @fileoverview Pantalla de autenticación e inicio de sesión (OP-02) para Óptica Güzellik.
+ * Valida credenciales localmente, consume el endpoint `POST /api/auth/login` mediante
+ * [AuthService], persiste el historial de correos recientes en [AuthStorage] y redirige
+ * al panel correspondiente según el rol del usuario (`admin` o `empleado`).
+ */
 
 import 'package:flutter/material.dart';
 import '../utils/colors.dart';
@@ -14,11 +13,16 @@ import '../services/auth_service.dart';
 import 'admin/dashboard_admin.dart';
 import 'empleado/dashboard_empleado.dart';
 
+/**
+ * Pantalla principal de inicio de sesión con soporte para autocompletado de
+ * correos recientes y enrutamiento basado en roles tras autenticación JWT.
+ */
 class LoginScreen extends StatefulWidget {
   @override
   _LoginScreenState createState() => _LoginScreenState();
 }
 
+/** Estado de [LoginScreen] encargado de la validación del formulario y flujo de login. */
 class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
@@ -33,6 +37,10 @@ class _LoginScreenState extends State<LoginScreen> {
     _cargarCorreosRecientes();
   }
 
+  /**
+   * Recupera los correos almacenados localmente en [AuthStorage] y precarga
+   * el más reciente en el campo de correo si este se encuentra vacío.
+   */
   Future<void> _cargarCorreosRecientes() async {
     final correos = await AuthStorage.getRecentEmails();
     if (!mounted) return;
@@ -316,6 +324,10 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  /**
+   * Valida el formulario, autentica al usuario contra el backend vía [AuthService.login]
+   * y reemplaza la ruta actual por [AdminDashboard] o [EmpleadoDashboard] según el rol.
+   */
   void _login() async {
     if (_formKey.currentState!.validate()) {
       setState(() => _isLoading = true);

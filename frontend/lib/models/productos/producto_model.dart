@@ -1,5 +1,15 @@
+/**
+ * @fileoverview Modelo de dominio para el catálogo e inventario de productos de Óptica Güzellik.
+ * Modela artículos polimórficos (`armazon`, `mica`, `lente_contacto`, `accesorio`)
+ * con sus atributos técnicos específicos y metadatos de presentación en UI.
+ */
+
 import 'package:flutter/material.dart';
 
+/**
+ * Representa un artículo del inventario con información comercial común (precios, stock,
+ * código) y subcampos opcionales según el [tipo] de producto óptico.
+ */
 class Producto {
   final String id;
   final String tipo; // "armazon", "mica", "lente_contacto", "accesorio"
@@ -79,6 +89,10 @@ class Producto {
     this.colorLC,
   });
 
+  /**
+   * Construye un [Producto] desde la respuesta JSON del backend, aplanando los
+   * subdocumentos `precios`, `armazon`, `mica` y `lente_contacto`.
+   */
   factory Producto.fromJson(Map<String, dynamic> json) {
     return Producto(
       id: json['_id'] ?? json['id'] ?? '',
@@ -125,6 +139,10 @@ class Producto {
     );
   }
 
+  /**
+   * Serializa el producto al esquema anidado esperado por el backend, adjuntando
+   * únicamente el subdocumento correspondiente a su [tipo].
+   */
   Map<String, dynamic> toJson() {
     final baseData = {
       'tipo': tipo,
@@ -177,7 +195,9 @@ class Producto {
     return baseData;
   }
 
-  // Helper para obtener el nombre del tipo en español
+  /**
+   * Retorna la etiqueta legible en español correspondiente al [tipo] de producto.
+   */
   String get tipoEnEspanol {
     switch (tipo) {
       case 'armazon':
@@ -193,7 +213,9 @@ class Producto {
     }
   }
 
-  // Helper para obtener el color de fondo según el tipo
+  /**
+   * Retorna el color identificador utilizado en badges y tarjetas según el [tipo].
+   */
   Color get colorTipo {
     switch (tipo) {
       case 'armazon':

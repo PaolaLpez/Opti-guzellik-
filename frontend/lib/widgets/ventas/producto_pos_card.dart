@@ -1,14 +1,17 @@
-// [OP-11] Carrito de venta y selecciÛn de productos
-// Criterios de AceptaciÛn:
-// 1. SelecciÛn ·gil de productos desde el cat·logo con tarjeta POS.
-// 2. Carrito de compra reactivo con control de cantidades y eliminaciÛn de Ìtems.
-// 3. C·lculo din·mico de subtotales y total acumulado de la venta.
+/**
+ * @fileoverview Tarjeta de producto para el cat√°logo del Punto de Venta (POS) en √ìptica G√ºzellik.
+ * Presenta c√≥digo, precio de venta y disponibilidad en tiempo real descontando las unidades
+ * ya reservadas en el carrito actual (OP-11).
+ */
 import 'package:flutter/material.dart';
 import '../../models/productos/producto_model.dart';
 import '../../utils/colors.dart';
 
-/// Tarjeta de producto en el punto de venta (grid).
-/// [compact] reduce iconos y tipograf√≠a (p. ej. lista por tipo).
+/**
+ * Tarjeta seleccionable de [Producto] dentro de la cuadr√≠cula del Punto de Venta.
+ * Calcula `stockRestante` como `producto.stock - cantidadEnCarrito`, aten√∫a visualmente
+ * los art√≠culos sin existencias y soporta un modo [compact] para vistas agrupadas por tipo.
+ */
 class ProductoPosCard extends StatelessWidget {
   final Producto producto;
   final int cantidadEnCarrito;

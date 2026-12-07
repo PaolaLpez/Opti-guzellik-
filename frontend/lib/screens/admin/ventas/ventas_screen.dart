@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Pantalla principal del Punto de Venta (POS) para Óptica Güzellik.
+ * Presenta un hub por categorías de producto con stock disponible junto a un panel
+ * lateral de carrito de compras, permitiendo gestionar cantidades, descuentos por
+ * artículo y transicionar al flujo de cobro en [PagoScreen].
+ */
+
 import 'package:flutter/material.dart';
 import '../../../utils/colors.dart';
 import '../../../services/producto_service.dart';
@@ -7,11 +14,15 @@ import 'pago_screen.dart';
 import 'ventas_lista_tipo_screen.dart';
 import '../../../widgets/ventas/carrito_widget.dart';
 
+/**
+ * Vista principal de ventas que coordina el catálogo vendible y el estado del carrito.
+ */
 class VentasScreen extends StatefulWidget {
   @override
   _VentasScreenState createState() => _VentasScreenState();
 }
 
+/** Estado de [VentasScreen] que mantiene el carrito, notifica cambios y navega a cobro. */
 class _VentasScreenState extends State<VentasScreen> {
   List<Producto> _productos = [];
   List<ItemVenta> _carrito = [];
@@ -39,10 +50,12 @@ class _VentasScreenState extends State<VentasScreen> {
     super.dispose();
   }
 
+  /** Incrementa [_carritoVersion] para refrescar pantallas hijas que observan el carrito. */
   void _bumpCarrito() {
     _carritoVersion.value++;
   }
 
+  /** Carga los productos activos con stock mayor a cero desde [ProductoService.getProductos]. */
   Future<void> _cargarProductos() async {
     setState(() {
       _isLoading = true;
@@ -70,6 +83,7 @@ class _VentasScreenState extends State<VentasScreen> {
     }
   }
 
+  /** Agrega una unidad de [producto] al carrito o incrementa su cantidad si ya existe. */
   void _agregarAlCarrito(Producto producto) {
     setState(() {
       final index = _carrito.indexWhere(
@@ -131,6 +145,7 @@ class _VentasScreenState extends State<VentasScreen> {
     return _subtotalBruto - _descuentoTotal;
   }
 
+  /** Navega a [VentasListaTipoScreen] con los productos filtrados de la categoría [tipo]. */
   void _abrirTipo(String tipo) {
     final lista = _productos.where((p) => p.tipo == tipo).toList();
     Navigator.push(
@@ -218,6 +233,10 @@ class _VentasScreenState extends State<VentasScreen> {
     );
   }
 
+  /**
+   * Valida que el carrito no esté vacío y navega a [PagoScreen]. Si la venta se
+   * concreta (`result == true`), vacía el carrito y recarga el stock disponible.
+   */
   Future<void> _finalizarVenta() async {
     if (_carrito.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(

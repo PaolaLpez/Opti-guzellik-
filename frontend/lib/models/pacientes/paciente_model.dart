@@ -1,3 +1,14 @@
+/**
+ * @fileoverview Modelos de dominio para expedientes clínicos de pacientes y sus consultas
+ * optométricas en Óptica Güzellik.
+ * Soporta deserialización retrocompatible entre claves en snake_case y camelCase.
+ */
+
+/**
+ * Representa una consulta optométrica individual dentro del historial clínico de un [Paciente].
+ * Agrupa anamnesis, agudeza visual, exámenes clínicos, graduaciones (RX anterior, subjetivo,
+ * RX final), diagnóstico y recomendaciones.
+ */
 class Consulta {
   final String id;
   final DateTime fecha;
@@ -86,6 +97,10 @@ class Consulta {
     required this.notasAdicionales,
   });
 
+  /**
+   * Construye una [Consulta] a partir del JSON de la API, normalizando nombres
+   * de campos históricos (`snake_case` y `camelCase`) y mapas opcionales.
+   */
   factory Consulta.fromJson(Map<String, dynamic> json) {
     return Consulta(
       id: json['_id'] ?? '',
@@ -131,6 +146,9 @@ class Consulta {
     );
   }
 
+  /**
+   * Serializa la consulta en el formato `snake_case` esperado por el backend de MongoDB.
+   */
   Map<String, dynamic> toJson() {
     return {
       'fecha': fecha.toIso8601String(),
@@ -160,6 +178,10 @@ class Consulta {
   }
 }
 
+/**
+ * Representa el expediente general de un paciente de Óptica Güzellik,
+ * incluyendo datos demográficos, historial de [Consulta]s e IDs de ventas asociadas.
+ */
 class Paciente {
   final String id;
   final DateTime fechaRegistro;
@@ -191,6 +213,9 @@ class Paciente {
     required this.activo,
   });
 
+  /**
+   * Deserializa un documento de paciente del backend junto con su lista anidada de consultas.
+   */
   factory Paciente.fromJson(Map<String, dynamic> json) {
     return Paciente(
       id: json['_id'] ?? json['id'] ?? '',
@@ -215,6 +240,9 @@ class Paciente {
     );
   }
 
+  /**
+   * Convierte el expediente del paciente y sus consultas a un mapa JSON para envío al API.
+   */
   Map<String, dynamic> toJson() {
     return {
       'nombre': nombre,

@@ -1,8 +1,20 @@
-// backend/middleware/authMiddleware.js
+/**
+ * @fileoverview Middlewares de autenticación JWT y autorización basada en roles (RBAC)
+ * para las rutas protegidas de Óptica Güzellik.
+ */
+
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
-// Verificar token
+/**
+ * Extrae y verifica el token Bearer del encabezado `Authorization`, confirma que el
+ * usuario siga existiendo y activo en MongoDB, y adjunta `req.user`, `req.userId` y
+ * `req.userRol` para los middlewares y controladores posteriores.
+ *
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ */
 exports.verificarToken = async (req, res, next) => {
   try {
     const authHeader = req.header('Authorization');
@@ -42,7 +54,14 @@ exports.verificarToken = async (req, res, next) => {
   }
 };
 
-// Verificar si es admin
+/**
+ * Restringe el acceso exclusivamente a usuarios con rol `admin`.
+ * Debe ejecutarse después de `verificarToken`.
+ *
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ */
 exports.esAdmin = (req, res, next) => {
   if (req.userRol !== 'admin') {
     return res.status(403).json({ message: 'Acceso denegado. Se requiere rol de administrador.' });
@@ -50,7 +69,14 @@ exports.esAdmin = (req, res, next) => {
   next();
 };
 
-// Verificar si es admin o empleado
+/**
+ * Permite el acceso a usuarios con rol `admin` o `empleado`.
+ * Debe ejecutarse después de `verificarToken`.
+ *
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ */
 exports.esAdminOEmpleado = (req, res, next) => {
   if (req.userRol !== 'admin' && req.userRol !== 'empleado') {
     return res.status(403).json({ message: 'Acceso denegado. Se requiere rol de administrador o empleado.' });

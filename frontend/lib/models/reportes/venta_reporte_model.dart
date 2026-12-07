@@ -1,3 +1,11 @@
+/**
+ * @fileoverview Modelo ligero de venta utilizado en listados y tablas de reportes de Óptica Güzellik.
+ */
+
+/**
+ * Representa un registro resumido de venta dentro de los reportes por periodo,
+ * con fecha, vendedor, importe total, volumen de artículos y forma de pago.
+ */
 class VentaReporte {
   final String id;
   final DateTime fecha;
@@ -15,8 +23,11 @@ class VentaReporte {
     required this.formaPago,
   });
 
+  /**
+   * Deserializa una fila de venta proveniente del endpoint de reportes,
+   * parseando de forma segura fechas ISO o instancias [DateTime].
+   */
   factory VentaReporte.fromJson(Map<String, dynamic> json) {
-    // Función auxiliar para parsear fechas
     DateTime _parseDate(dynamic value) {
       if (value == null) return DateTime.now();
       if (value is DateTime) return value;

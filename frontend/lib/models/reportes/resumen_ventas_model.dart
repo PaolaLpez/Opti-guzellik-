@@ -1,3 +1,11 @@
+/**
+ * @fileoverview Modelo de resumen financiero de ventas para el módulo de reportes de Óptica Güzellik.
+ */
+
+/**
+ * Agrupa las métricas consolidadas de ventas en un rango de fechas:
+ * monto total, número de transacciones, ticket promedio y desglose por método de pago.
+ */
 class ResumenVentas {
   final double totalVentas;
   final int cantidadVentas;
@@ -15,6 +23,9 @@ class ResumenVentas {
     required this.promedioVenta,
   });
 
+  /**
+   * Construye un [ResumenVentas] desde el objeto de resumen devuelto por la API de reportes.
+   */
   factory ResumenVentas.fromJson(Map<String, dynamic> json) {
     return ResumenVentas(
       totalVentas: (json['totalVentas'] ?? 0).toDouble(),

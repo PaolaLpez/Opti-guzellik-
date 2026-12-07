@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Rutas administrativas de cuentas de usuario (`/api/usuarios`) para
+ * Óptica Güzellik. Todas las operaciones exigen autenticación JWT (`verificarToken`)
+ * y rol administrador (`esAdmin`), además de validación de ObjectIds y payloads
+ * mediante `express-validator`.
+ */
+
 const express = require('express');
 const router = express.Router();
 const usuarioController = require('../controllers/usuarioController');
@@ -9,6 +16,7 @@ const {
   updateUsuarioValidators,
 } = require('../validators/usuarioValidators');
 
+// Restricción global del módulo de usuarios exclusivamente para administradores.
 router.use(verificarToken);
 router.use(esAdmin);
 

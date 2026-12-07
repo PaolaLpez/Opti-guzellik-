@@ -1,9 +1,20 @@
+/**
+ * @fileoverview Formulario general de nueva consulta optométrica para Óptica Güzellik.
+ * Captura motivo de consulta, agudeza visual, exámenes clínicos (movimientos oculares,
+ * retinoscopia y queratometría), graduación final para OD/OI y diagnóstico, guardando
+ * la consulta en el historial del paciente vía [PacienteService.addConsulta].
+ */
+
 import 'package:flutter/material.dart';
 import '../../../utils/colors.dart';
 import '../../../services/paciente_service.dart';
 import '../../../widgets/forms/index.dart';
 import '../../../widgets/pacientes/agudeza_visual_widget.dart';
 
+/**
+ * Pantalla de formulario clínico para registrar una consulta optométrica asociada
+ * al paciente identificado por [pacienteId].
+ */
 class ConsultaForm extends StatefulWidget {
   final String pacienteId;
 
@@ -13,6 +24,7 @@ class ConsultaForm extends StatefulWidget {
   _ConsultaFormState createState() => _ConsultaFormState();
 }
 
+/** Estado de [ConsultaForm] que administra controladores clínicos y el guardado. */
 class _ConsultaFormState extends State<ConsultaForm> {
   final _formKey = GlobalKey<FormState>();
   
@@ -73,6 +85,11 @@ class _ConsultaFormState extends State<ConsultaForm> {
     super.dispose();
   }
 
+  /**
+   * Valida los campos obligatorios, ensambla el payload de la consulta optométrica
+   * (agudeza visual, queratometría y graduación final OD/OI) y lo envía mediante
+   * [PacienteService.addConsulta]. Retorna `true` al cerrar la pantalla si tiene éxito.
+   */
   Future<void> _guardarConsulta() async {
     if (!_formKey.currentState!.validate()) return;
 

@@ -1,9 +1,22 @@
+/**
+ * @fileoverview Controlador del ciclo de vida de ventas e inventario para Óptica Güzellik.
+ * Administra consultas de ventas, creación con validación previa de stock e integridad
+ * aritmética de importes, descuento y reversión de inventario, transiciones de estado con
+ * bitácora, registro de abonos compatibles con `Decimal128` y consultas por paciente.
+ */
+
 const Venta = require('../models/Venta');
 const Producto = require('../models/Producto');
 const mongoose = require('mongoose');
 const { handleServerError } = require('../middleware/errorHandler');
 
-// Obtener todas las ventas
+/**
+ * Obtiene todas las ventas activas ordenadas de la más reciente a la más antigua,
+ * poblando datos básicos del vendedor y del paciente asociado.
+ *
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ */
 exports.getVentas = async (req, res) => {
   try {
     const ventas = await Venta.find({ activo: true })
@@ -17,7 +30,12 @@ exports.getVentas = async (req, res) => {
   }
 };
 
-// Obtener ventas por rango de fechas
+/**
+ * Filtra las ventas activas comprendidas entre las fechas `inicio` y `fin` (inclusive).
+ *
+ * @param {import('express').Request} req - Query params requeridos: `inicio` y `fin`.
+ * @param {import('express').Response} res
+ */
 exports.getVentasByFecha = async (req, res) => {
   try {
     const { inicio, fin } = req.query;
@@ -41,7 +59,12 @@ exports.getVentasByFecha = async (req, res) => {
   }
 };
 
-// Obtener venta por ID
+/**
+ * Obtiene el detalle completo de una venta por su ObjectId con referencias pobladas.
+ *
+ * @param {import('express').Request} req - Parámetro de ruta `id`.
+ * @param {import('express').Response} res
+ */
 exports.getVentaById = async (req, res) => {
   try {
     const venta = await Venta.findById(req.params.id)
@@ -58,11 +81,18 @@ exports.getVentaById = async (req, res) => {
   }
 };
 
-// Crear venta (SIN TRANSACCIONES - pero con validación previa)
+/**
+ * Registra una nueva venta validando previamente stock de cada línea y consistencia
+ * aritmética de subtotales, descuentos y total (con tolerancia de redondeo).
+ * Tras persistir la venta, descuenta el inventario con `$inc` y vincula la venta al
+ * historial del paciente si se proporcionó `paciente_id`.
+ *
+ * @param {import('express').Request} req - Payload completo de la venta y sus productos.
+ * @param {import('express').Response} res - Retorna 201 con la venta creada o 400/404 ante validaciones fallidas.
+ */
 exports.createVenta = async (req, res) => {
   try {
     
-    // 1. Validar datos básicos
     if (!req.body.productos || req.body.productos.length === 0) {
       return res.status(400).json({ message: 'La venta debe tener al menos un producto' });
     }
@@ -73,7 +103,7 @@ exports.createVenta = async (req, res) => {
       }
     }
     
-    // 2. PRIMERO: Verificar stock disponible para TODOS los productos
+    // Validación previa de stock para todas las líneas antes de crear la venta o descontar inventario.
     const productosAActualizar = [];
     
     for (const item of req.body.productos) {
@@ -96,7 +126,6 @@ exports.createVenta = async (req, res) => {
         });
       }
       
-      // Guardar para actualizar después
       productosAActualizar.push({
         id: item.producto_id,
         nombre: producto.nombre,
@@ -106,6 +135,7 @@ exports.createVenta = async (req, res) => {
       });
     }
     
+    // Normaliza valores numéricos provenientes de JSON, strings o objetos Decimal128.
     const numVal = (v) => {
       if (v == null || v === '') return 0;
       if (typeof v === 'number') return v;
@@ -115,7 +145,7 @@ exports.createVenta = async (req, res) => {
       return 0;
     };
 
-    // Validar líneas de producto (descuentos y subtotales)
+    // Verifica integridad financiera por línea y totales generales para prevenir manipulación de precios.
     let sumaBruta = 0;
     let sumaDescuentosLinea = 0;
     for (const item of req.body.productos) {
@@ -152,7 +182,6 @@ exports.createVenta = async (req, res) => {
       return res.status(400).json({ message: 'Total de venta incorrecto' });
     }
 
-    // 3. Preparar datos de la venta
     const ventaData = {
       fecha: req.body.fecha || new Date(),
       vendedor: req.body.vendedor,
@@ -174,10 +203,8 @@ exports.createVenta = async (req, res) => {
       activo: true
     };
     
-    // Asegurar que saldo_pendiente no sea negativo
     if (ventaData.saldo_pendiente < 0) ventaData.saldo_pendiente = 0;
     
-    // Agregar historial inicial
     ventaData.historial_estados = [{
       estado: ventaData.estado,
       fecha: new Date(),
@@ -186,11 +213,10 @@ exports.createVenta = async (req, res) => {
     }];
     
 
-    // 4. Crear la venta
     const venta = new Venta(ventaData);
     await venta.save();
     
-    // 5. ACTUALIZAR STOCK (después de crear la venta)
+    // Descuento atómico de inventario por cada producto confirmado en la venta.
     for (const item of productosAActualizar) {
       await Producto.findByIdAndUpdate(
         item.id,
@@ -198,7 +224,6 @@ exports.createVenta = async (req, res) => {
       );
     }
     
-    // 6. Actualizar paciente con la venta (si aplica)
     if (req.body.paciente_id) {
       const Paciente = require('../models/Paciente');
       await Paciente.findByIdAndUpdate(
@@ -210,7 +235,6 @@ exports.createVenta = async (req, res) => {
     res.status(201).json(venta);
     
   } catch (error) {
-    // Verificar si es error de validación de MongoDB
     if (error.name === 'MongoServerError' && error.code === 121) {
       return res.status(400).json({ 
         message: 'Error de validación de datos. Verifica que todos los campos requeridos estén presentes.',
@@ -228,7 +252,13 @@ exports.createVenta = async (req, res) => {
   }
 };
 
-// Actualizar estado de venta
+/**
+ * Actualiza el estado operativo de una venta validando contra la lista blanca de
+ * estados permitidos y registra el cambio en `historial_estados` con nota acotada.
+ *
+ * @param {import('express').Request} req - Parámetro `id` y cuerpo `{ estado, nota }`.
+ * @param {import('express').Response} res
+ */
 exports.updateEstado = async (req, res) => {
   try {
     const { estado, nota } = req.body;
@@ -270,7 +300,13 @@ exports.updateEstado = async (req, res) => {
   }
 };
 
-// Actualizar pago (abono)
+/**
+ * Incrementa el anticipo de una venta y recalcula su saldo pendiente. Si el saldo queda
+ * cubierto y la venta está en `por_enviar`, avanza automáticamente a `listo_entrega`.
+ *
+ * @param {import('express').Request} req - Parámetro `id` y cuerpo `{ anticipo }`.
+ * @param {import('express').Response} res
+ */
 exports.updatePago = async (req, res) => {
   try {
     const { anticipo } = req.body;
@@ -299,7 +335,14 @@ exports.updatePago = async (req, res) => {
   }
 };
 
-// Cancelar venta (con reversión de stock)
+/**
+ * Cancela una venta marcándola inactiva (`activo: false`, `estado: 'cancelado'`),
+ * devuelve las cantidades vendidas al stock de cada producto y añade el registro
+ * correspondiente en `historial_estados`.
+ *
+ * @param {import('express').Request} req - Parámetro `id`.
+ * @param {import('express').Response} res
+ */
 exports.cancelarVenta = async (req, res) => {
   try {
     const { id } = req.params;
@@ -309,7 +352,7 @@ exports.cancelarVenta = async (req, res) => {
       return res.status(404).json({ message: 'Venta no encontrada' });
     }
     
-    // Revertir stock
+    // Reversión de inventario para todas las líneas de la venta cancelada.
     for (const item of venta.productos) {
       await Producto.findByIdAndUpdate(
         item.producto_id,
@@ -333,14 +376,19 @@ exports.cancelarVenta = async (req, res) => {
   }
 };
 
-// Registrar un nuevo abono
-// Registrar un nuevo abono (CORREGIDO para Decimal128)
+/**
+ * Registra un abono parcial o total en `historial_abonos` manejando de forma segura
+ * campos `Decimal128`. Impide abonos mayores al saldo pendiente y, al liquidar la deuda,
+ * transiciona automáticamente de `por_enviar` a `listo_entrega` dejando bitácora.
+ *
+ * @param {import('express').Request} req - Parámetro `id` y cuerpo `{ monto, forma_pago, nota }`.
+ * @param {import('express').Response} res
+ */
 exports.registrarAbono = async (req, res) => {
   try {
     const { monto, forma_pago, nota } = req.body;
     const { id } = req.params;
 
-    // ✅ Validar y convertir monto a número
     let montoNum;
     if (typeof monto === 'number') {
       montoNum = monto;
@@ -359,7 +407,7 @@ exports.registrarAbono = async (req, res) => {
       return res.status(404).json({ message: 'Venta no encontrada' });
     }
     
-    // ✅ Convertir Decimal128 a números para operaciones
+    // Conversión explícita de Decimal128 a número para evitar concatenaciones o NaN al recalcular saldos.
     const anticipoActual = parseFloat(venta.anticipo.toString());
     const saldoActual = parseFloat(venta.saldo_pendiente.toString());
     const totalVenta = parseFloat(venta.total.toString());
@@ -370,7 +418,6 @@ exports.registrarAbono = async (req, res) => {
       });
     }
     
-    // Registrar el abono
     const abono = {
       monto: montoNum,
       forma_pago: forma_pago || 'efectivo',
@@ -384,14 +431,12 @@ exports.registrarAbono = async (req, res) => {
     }
     venta.historial_abonos.push(abono);
     
-    // ✅ Sumar correctamente como números
     const nuevoAnticipo = anticipoActual + montoNum;
     const nuevoSaldo = totalVenta - nuevoAnticipo;
 
     venta.anticipo = nuevoAnticipo;
     venta.saldo_pendiente = nuevoSaldo < 0 ? 0 : nuevoSaldo;
     
-    // Si se liquidó, cambiar estado automáticamente
     if (venta.saldo_pendiente <= 0) {
       venta.saldo_pendiente = 0;
       if (venta.estado === 'por_enviar') {
@@ -414,7 +459,12 @@ exports.registrarAbono = async (req, res) => {
   }
 };
 
-// Obtener historial de abonos de una venta
+/**
+ * Obtiene únicamente el arreglo `historial_abonos` de una venta específica.
+ *
+ * @param {import('express').Request} req - Parámetro `id`.
+ * @param {import('express').Response} res
+ */
 exports.getHistorialAbonos = async (req, res) => {
   try {
     const { id } = req.params;
@@ -430,7 +480,12 @@ exports.getHistorialAbonos = async (req, res) => {
   }
 };
 
-// Obtener ventas de un paciente
+/**
+ * Lista todas las ventas activas asociadas a un paciente específico ordenadas por fecha descendente.
+ *
+ * @param {import('express').Request} req - Parámetro `pacienteId`.
+ * @param {import('express').Response} res
+ */
 exports.getVentasByPaciente = async (req, res) => {
   try {
     const { pacienteId } = req.params;

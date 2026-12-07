@@ -1,33 +1,43 @@
+/**
+ * @fileoverview Controlador de reportes analíticos y métricas operativas para Óptica Güzellik.
+ * Calcula resúmenes de ventas por período y forma de pago, corte diario, ranking de productos
+ * más vendidos, alertas de stock bajo, desempeño por vendedor y KPIs del dashboard.
+ */
+
 const Venta = require('../models/Venta');
 const Producto = require('../models/Producto');
 const Usuario = require('../models/User');
 const { handleServerError } = require('../middleware/errorHandler');
 
-// Obtener resumen de ventas por período
+/**
+ * Calcula el resumen financiero de ventas contabilizadas en un rango de fechas,
+ * desglosando montos por efectivo, tarjeta y transferencia (incluyendo pagos mixtos)
+ * y convirtiendo valores `Decimal128` de MongoDB a flotantes de JS.
+ *
+ * @param {import('express').Request} req - Query params `inicio` y `fin`.
+ * @param {import('express').Response} res - Objeto con totales, conteo y ticket promedio.
+ */
 exports.getResumenVentas = async (req, res) => {
   try {
     const { inicio, fin } = req.query;
     
-    // Convertir strings a fechas
     const fechaInicio = new Date(inicio);
     const fechaFin = new Date(fin);
     fechaFin.setHours(23, 59, 59, 999);
     
-    // Obtener todas las ventas en el período
+    // Solo se contabilizan ventas en estados operativos válidos (excluye canceladas y por_enviar/laboratorio).
     const estadosContabilizados = ['entregado', 'listo_entrega', 'garantia', 'cortesia', 'reproceso'];
     const ventas = await Venta.find({
       fecha: { $gte: fechaInicio, $lte: fechaFin },
       estado: { $in: estadosContabilizados }
     });
 
-    // Calcular totales
     let totalVentas = 0;
     let efectivo = 0;
     let tarjeta = 0;
     let transferencia = 0;
 
     ventas.forEach(venta => {
-      // Convertir Decimal128 a número
       const total = parseFloat(venta.total.toString());
       totalVentas += total;
       
@@ -42,7 +52,6 @@ exports.getResumenVentas = async (req, res) => {
           transferencia += total;
           break;
         case 'mixto':
-          // Para pagos mixtos, sumar cada parte
           if (venta.detalle_pago_mixto) {
             efectivo += parseFloat(venta.detalle_pago_mixto.efectivo?.toString() || 0);
             tarjeta += parseFloat(venta.detalle_pago_mixto.tarjeta?.toString() || 0);
@@ -68,7 +77,13 @@ exports.getResumenVentas = async (req, res) => {
   }
 };
 
-// Obtener ventas del día
+/**
+ * Obtiene las ventas activas registradas durante el día natural actual,
+ * proyectando los campos resumidos para el corte diario en el frontend.
+ *
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ */
 exports.getVentasDelDia = async (req, res) => {
   try {
     const hoy = new Date();
@@ -77,13 +92,11 @@ exports.getVentasDelDia = async (req, res) => {
     const manana = new Date(hoy);
     manana.setDate(manana.getDate() + 1);
 
-    // Obtener ventas del día (completadas o en proceso)
     const ventas = await Venta.find({
       fecha: { $gte: hoy, $lt: manana },
       activo: true
     }).sort({ fecha: -1 });
 
-    // Formatear ventas para el frontend
     const ventasFormateadas = ventas.map(venta => ({
       _id: venta._id,
       fecha: venta.fecha,
@@ -100,7 +113,13 @@ exports.getVentasDelDia = async (req, res) => {
   }
 };
 
-// Obtener productos más vendidos
+/**
+ * Agrupa las líneas de ventas contabilizadas en un rango de fechas para retornar
+ * el ranking de productos más vendidos ordenados por unidades vendidas.
+ *
+ * @param {import('express').Request} req - Query params `inicio`, `fin` y `limite` (por defecto 10).
+ * @param {import('express').Response} res
+ */
 exports.getProductosMasVendidos = async (req, res) => {
   try {
     const { inicio, fin, limite = 10 } = req.query;
@@ -109,13 +128,11 @@ exports.getProductosMasVendidos = async (req, res) => {
     const fechaFin = new Date(fin);
     fechaFin.setHours(23, 59, 59, 999);
 
-    // Obtener ventas completadas en el período
     const ventas = await Venta.find({
       fecha: { $gte: fechaInicio, $lte: fechaFin },
       estado: { $in: ['entregado', 'listo_entrega', 'garantia', 'cortesia', 'reproceso'] }
     });
 
-    // Agrupar por producto
     const productosMap = new Map();
 
     ventas.forEach(venta => {
@@ -136,7 +153,6 @@ exports.getProductosMasVendidos = async (req, res) => {
       });
     });
 
-    // Convertir a array y ordenar
     const productosTop = Array.from(productosMap.values())
       .sort((a, b) => b.cantidad - a.cantidad)
       .slice(0, parseInt(limite));
@@ -147,7 +163,13 @@ exports.getProductosMasVendidos = async (req, res) => {
   }
 };
 
-// Obtener productos con stock bajo
+/**
+ * Retorna una lista resumida de productos activos cuyo stock actual es menor o igual
+ * al `stock_minimo` configurado.
+ *
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ */
 exports.getProductosBajoStock = async (req, res) => {
   try {
     const productos = await Producto.find({
@@ -161,7 +183,13 @@ exports.getProductosBajoStock = async (req, res) => {
   }
 };
 
-// Obtener ventas por empleado
+/**
+ * Ejecuta un pipeline de agregación en MongoDB para sumar el monto total vendido
+ * por cada vendedor en un período dado, ordenado de mayor a menor.
+ *
+ * @param {import('express').Request} req - Query params `inicio` y `fin`.
+ * @param {import('express').Response} res - Mapa `{ [nombreVendedor]: totalVendido }`.
+ */
 exports.getVentasPorEmpleado = async (req, res) => {
   try {
     const { inicio, fin } = req.query;
@@ -170,7 +198,6 @@ exports.getVentasPorEmpleado = async (req, res) => {
     const fechaFin = new Date(fin);
     fechaFin.setHours(23, 59, 59, 999);
 
-    // Obtener ventas completadas agrupadas por vendedor
     const ventas = await Venta.aggregate([
       {
         $match: {
@@ -190,7 +217,6 @@ exports.getVentasPorEmpleado = async (req, res) => {
       }
     ]);
 
-    // Convertir a objeto clave-valor
     const resultado = {};
     ventas.forEach(item => {
       if (item._id) {
@@ -204,13 +230,18 @@ exports.getVentasPorEmpleado = async (req, res) => {
   }
 };
 
-// Obtener todas las ventas (con filtros opcionales)
+/**
+ * Consulta ventas activas con filtros combinables de fecha, estado y vendedor,
+ * normalizando importes `Decimal128` a números para consumo directo en tablas y reportes.
+ *
+ * @param {import('express').Request} req - Query params opcionales: `inicio`, `fin`, `estado`, `vendedor`.
+ * @param {import('express').Response} res
+ */
 exports.getVentas = async (req, res) => {
   try {
     const { inicio, fin, estado, vendedor } = req.query;
     const filtro = { activo: true };
     
-    // Filtro por fechas
     if (inicio && fin) {
       const fechaInicio = new Date(inicio);
       const fechaFin = new Date(fin);
@@ -218,12 +249,10 @@ exports.getVentas = async (req, res) => {
       filtro.fecha = { $gte: fechaInicio, $lte: fechaFin };
     }
     
-    // Filtro por estado
     if (estado) {
       filtro.estado = estado;
     }
     
-    // Filtro por vendedor
     if (vendedor) {
       filtro.vendedor = vendedor;
     }
@@ -233,7 +262,6 @@ exports.getVentas = async (req, res) => {
       .populate('vendedor_id', 'nombre')
       .populate('paciente_id', 'nombre telefono');
     
-    // Formatear ventas para el frontend
     const ventasFormateadas = ventas.map(venta => ({
       _id: venta._id,
       folio: venta.folio,
@@ -258,7 +286,13 @@ exports.getVentas = async (req, res) => {
   }
 };
 
-// Obtener estadísticas completas para dashboard
+/**
+ * Consolida los indicadores clave (KPIs) del dashboard principal: ventas y montos del día
+ * y del mes en curso, alertas de stock bajo, total de pacientes activos y pedidos pendientes.
+ *
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ */
 exports.getDashboardStats = async (req, res) => {
   try {
     const hoy = new Date();
@@ -271,7 +305,6 @@ exports.getDashboardStats = async (req, res) => {
     const finMes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0);
     finMes.setHours(23, 59, 59, 999);
     
-    // Ventas del día
     const ventasHoy = await Venta.find({
       fecha: { $gte: hoy, $lt: manana },
       estado: { $in: ['entregado', 'listo_entrega', 'garantia', 'cortesia', 'reproceso'] }
@@ -280,7 +313,6 @@ exports.getDashboardStats = async (req, res) => {
     let totalHoy = 0;
     ventasHoy.forEach(v => { totalHoy += parseFloat(v.total.toString()); });
     
-    // Ventas del mes
     const ventasMes = await Venta.find({
       fecha: { $gte: inicioMes, $lte: finMes },
       estado: { $in: ['entregado', 'listo_entrega', 'garantia', 'cortesia', 'reproceso'] }
@@ -289,17 +321,14 @@ exports.getDashboardStats = async (req, res) => {
     let totalMes = 0;
     ventasMes.forEach(v => { totalMes += parseFloat(v.total.toString()); });
     
-    // Productos con stock bajo
     const productosBajoStock = await Producto.countDocuments({
       $expr: { $lte: ['$stock', '$stock_minimo'] },
       activo: true
     });
     
-    // Clientes registrados (pacientes)
     const Paciente = require('../models/Paciente');
     const totalClientes = await Paciente.countDocuments({ activo: true });
     
-    // Ventas pendientes de entrega
     const ventasPendientes = await Venta.countDocuments({
       estado: { $in: ['por_enviar', 'laboratorio', 'garantia', 'cortesia', 'reproceso'] },
       activo: true
@@ -319,7 +348,13 @@ exports.getDashboardStats = async (req, res) => {
   }
 };
 
-// Obtener ventas por estado
+/**
+ * Devuelve el conteo de ventas activas distribuidas por cada uno de los estados
+ * del flujo de trabajo de la óptica.
+ *
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res - Mapa `{ [estado]: cantidad }`.
+ */
 exports.getVentasPorEstado = async (req, res) => {
   try {
     const estados = ['por_enviar', 'laboratorio', 'garantia', 'cortesia', 'reproceso', 'listo_entrega', 'entregado', 'cancelado'];
@@ -336,7 +371,13 @@ exports.getVentasPorEstado = async (req, res) => {
   }
 };
 
-// Obtener productos con stock bajo (versión detallada)
+/**
+ * Obtiene el listado detallado de productos con bajo stock incluyendo tipo y marca
+ * para las vistas de reposición de inventario y alertas del dashboard.
+ *
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ */
 exports.getProductosBajoStockDetallado = async (req, res) => {
   try {
     const productos = await Producto.find({

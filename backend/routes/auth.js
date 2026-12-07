@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Definición de rutas de autenticación (`/api/auth`) para Óptica Güzellik.
+ * Expone registro condicional (`ALLOW_REGISTER === 'true'`), inicio de sesión, verificación
+ * de token JWT y cambio de contraseña autenticado, protegidos con rate limiting y validación.
+ */
+
 const express = require('express');
 const router = express.Router();
 const { body } = require('express-validator');
@@ -11,6 +17,10 @@ const {
   changePasswordValidators,
 } = require('../validators/authValidators');
 
+/**
+ * POST /api/auth/register
+ * Bloqueado por defecto en producción salvo que `ALLOW_REGISTER=true` esté habilitado explícitamente.
+ */
 router.post(
   '/register',
   (req, res, next) => {
@@ -27,10 +37,13 @@ router.post(
   register
 );
 
+/** POST /api/auth/login - Autenticación con credenciales protegida por `authLimiter`. */
 router.post('/login', authLimiter, loginValidators, handleValidationErrors, login);
 
+/** GET /api/auth/verify - Valida la vigencia del JWT Bearer y devuelve el usuario activo. */
 router.get('/verify', verifyToken);
 
+/** PUT /api/auth/cambiar-password - Cambio de contraseña del usuario autenticado. */
 router.put(
   '/cambiar-password',
   verificarToken,

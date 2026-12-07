@@ -1,5 +1,15 @@
+/**
+ * @fileoverview Reglas de validación (`express-validator`) para la creación y actualización
+ * de pacientes en Óptica Güzellik. Acota longitudes, caracteres permitidos y rangos de edad.
+ */
+
 const { body } = require('express-validator');
 
+/**
+ * Validadores obligatorios y opcionales para `POST /api/pacientes`.
+ * Requiere `nombre` y `telefono` válidos y valida rangos opcionales de `edad`, `direccion`,
+ * `como_se_entero` y `observaciones`.
+ */
 const createPacienteValidators = [
   body('nombre')
     .trim()
@@ -43,6 +53,10 @@ const createPacienteValidators = [
     .withMessage('Las observaciones no deben exceder 1000 caracteres'),
 ];
 
+/**
+ * Validadores parciales para `PUT /api/pacientes/:id`.
+ * Permite actualizar un subconjunto de campos manteniendo las mismas restricciones de formato.
+ */
 const updatePacienteValidators = [
   body('nombre')
     .optional()

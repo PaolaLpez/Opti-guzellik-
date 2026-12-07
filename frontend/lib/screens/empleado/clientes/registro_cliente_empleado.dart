@@ -1,4 +1,8 @@
-// lib/screens/empleado/clientes/registro_cliente_empleado.dart
+/**
+ * @fileoverview Pantalla de registro simplificado de clientes para el módulo de empleados en Óptica Güzellik.
+ * Captura los datos básicos del paciente y su clasificación (`adulto` o `infante`) para
+ * crear el expediente y enlazar inmediatamente con el formulario de consulta clínica correspondiente.
+ */
 import 'package:flutter/material.dart';
 import '../../../utils/colors.dart';
 import '../../../services/paciente_service.dart';
@@ -6,6 +10,11 @@ import '../../../widgets/forms/index.dart';
 import '../../admin/pacientes/consulta_adulto_form.dart';
 import '../../admin/pacientes/consulta_infante_form.dart';
 
+/**
+ * Formulario de alta rápida de pacientes orientado al flujo operativo del empleado.
+ * Tras registrar al cliente mediante [PacienteService.createPaciente], redirige a
+ * [ConsultaAdultoForm] o [ConsultaInfanteForm] según el tipo seleccionado.
+ */
 class RegistroClienteEmpleado extends StatefulWidget {
   @override
   _RegistroClienteEmpleadoState createState() => _RegistroClienteEmpleadoState();
@@ -31,6 +40,11 @@ class _RegistroClienteEmpleadoState extends State<RegistroClienteEmpleado> {
     super.dispose();
   }
 
+  /**
+   * Valida el formulario y la selección de [_tipoPaciente], crea el paciente en el backend
+   * y abre el formulario de consulta correspondiente. Si la consulta se guarda con éxito,
+   * cierra esta pantalla devolviendo `true` para refrescar el listado padre.
+   */
   Future<void> _guardarTodo() async {
     if (!_formKey.currentState!.validate()) return;
     if (_tipoPaciente == null) {

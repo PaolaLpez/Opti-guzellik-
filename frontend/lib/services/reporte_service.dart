@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Servicio de reportes analíticos y financieros para Óptica Güzellik.
+ * Consume los endpoints de `/api/reportes` con validación de sesión JWT y limpieza
+ * automática de credenciales ante respuestas `401`.
+ */
+
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../models/reportes/resumen_ventas_model.dart';
@@ -6,9 +12,17 @@ import '../models/reportes/producto_top_model.dart';
 import '../utils/app_config.dart';
 import '../utils/auth_storage.dart';
 
+/**
+ * Provee consultas agregadas de ventas por rango de fechas, ventas diarias,
+ * productos más vendidos, alertas de bajo stock y rendimiento por empleado.
+ */
 class ReporteService {
   static String get baseUrl => '${AppConfig.apiBaseUrl}/reportes';
 
+  /**
+   * Construye las cabeceras de autorización Bearer desde [AuthStorage],
+   * lanzando una excepción si no existe una sesión activa.
+   */
   static Future<Map<String, String>> _authHeaders() async {
     final token = await AuthStorage.getToken();
     if (token == null || token.isEmpty) {
@@ -20,7 +34,10 @@ class ReporteService {
     };
   }
 
-  // Obtener resumen de ventas por período
+  /**
+   * Obtiene el [ResumenVentas] consolidado entre [fechaInicio] y [fechaFin]
+   * (`GET /reportes/resumen`).
+   */
   static Future<ResumenVentas> getResumenVentas({
     required DateTime fechaInicio,
     required DateTime fechaFin,
@@ -47,7 +64,9 @@ class ReporteService {
     }
   }
 
-  // Obtener ventas del día
+  /**
+   * Obtiene el listado de ventas registradas en el día en curso (`GET /reportes/ventas/dia`).
+   */
   static Future<List<VentaReporte>> getVentasDelDia() async {
     try {
       final headers = await _authHeaders();
@@ -71,7 +90,10 @@ class ReporteService {
     }
   }
 
-  // Obtener productos más vendidos
+  /**
+   * Obtiene el ranking de hasta [limite] productos más vendidos entre [fechaInicio]
+   * y [fechaFin] (`GET /reportes/productos/top`).
+   */
   static Future<List<ProductoTop>> getProductosMasVendidos({
     required DateTime fechaInicio,
     required DateTime fechaFin,
@@ -99,7 +121,10 @@ class ReporteService {
     }
   }
 
-  // Obtener productos con stock bajo
+  /**
+   * Consulta los productos con inventario por debajo del umbral mínimo
+   * (`GET /reportes/productos/bajo-stock`).
+   */
   static Future<List<dynamic>> getProductosBajoStock() async {
     try {
       final headers = await _authHeaders();
@@ -122,7 +147,10 @@ class ReporteService {
     }
   }
 
-  // Obtener ventas por empleado
+  /**
+   * Obtiene el desglose de ventas agrupado por vendedor entre [fechaInicio] y [fechaFin]
+   * (`GET /reportes/ventas/por-empleado`).
+   */
   static Future<Map<String, dynamic>> getVentasPorEmpleado({
     required DateTime fechaInicio,
     required DateTime fechaFin,

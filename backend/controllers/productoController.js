@@ -1,17 +1,33 @@
+/**
+ * @fileoverview Controlador de catálogo e inventario de productos para Óptica Güzellik.
+ * Gestiona la consulta filtrada de productos, alertas de bajo stock, alta y edición con
+ * unicidad de código, ajustes directos de stock y activación/desactivación lógica.
+ */
+
 const Producto = require('../models/Producto');
 const { handleServerError } = require('../middleware/errorHandler');
 
-// Evita que caracteres especiales de regex (o un objeto inyectado vía query
-// string, ej. ?search[$gt]=) rompan la búsqueda o disparen un patrón costoso.
+/**
+ * Escapa caracteres especiales de regex para búsquedas seguras desde query strings.
+ *
+ * @param {string} s - Término de búsqueda original.
+ * @returns {string} Término escapado para `$regex`.
+ */
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// Solo estos campos pueden llegar a Mongo desde el body: evita que un cliente
-// mande operadores ($set, $unset, $rename, etc.) que Mongoose aplicaría tal cual.
+// Lista blanca de campos permitidos desde req.body para prevenir inyección de operadores
+// de MongoDB ($set, $unset, $rename, etc.) y asignación masiva no controlada.
 const CAMPOS_PRODUCTO = [
   'tipo', 'codigo', 'nombre', 'descripcion', 'marca', 'modelo', 'imagenes',
   'precios', 'stock', 'stock_minimo', 'armazon', 'mica', 'lente_contacto',
 ];
 
+/**
+ * Extrae únicamente los campos autorizados en `CAMPOS_PRODUCTO` del cuerpo de la solicitud.
+ *
+ * @param {Record<string, any>} body - Payload entrante.
+ * @returns {Record<string, any>} Objeto sanitizado para crear o actualizar productos.
+ */
 function pickProductoData(body) {
   const data = {};
   for (const campo of CAMPOS_PRODUCTO) {
@@ -20,17 +36,22 @@ function pickProductoData(body) {
   return data;
 }
 
-// Obtener todos los productos (con filtros opcionales)
+/**
+ * Obtiene el listado de productos ordenado por fecha de alta descendente,
+ * admitiendo filtros opcionales por `tipo`, `activo` y búsqueda libre (`search`)
+ * en nombre, código o marca.
+ *
+ * @param {import('express').Request} req - Query params opcionales: `tipo`, `activo`, `search`.
+ * @param {import('express').Response} res
+ */
 exports.getProductos = async (req, res) => {
   try {
     const { tipo, activo, search } = req.query;
     let filtro = {};
 
-    // Aplicar filtros si existen
     if (tipo) filtro.tipo = tipo;
     if (activo !== undefined) filtro.activo = activo === 'true';
 
-    // Búsqueda por texto en nombre, código o marca
     if (search && typeof search === 'string') {
       const term = escapeRegex(search);
       filtro.$or = [
@@ -49,7 +70,13 @@ exports.getProductos = async (req, res) => {
   }
 };
 
-// Obtener productos con stock bajo
+/**
+ * Obtiene los productos activos cuyo inventario actual es menor o igual a su `stock_minimo`
+ * mediante comparación de campos a nivel de documento (`$expr`).
+ *
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ */
 exports.getProductosBajoStock = async (req, res) => {
   try {
     const productos = await Producto.find({
@@ -62,7 +89,12 @@ exports.getProductosBajoStock = async (req, res) => {
   }
 };
 
-// Obtener producto por ID
+/**
+ * Obtiene el detalle de un producto específico por su ObjectId.
+ *
+ * @param {import('express').Request} req - Parámetro de ruta `id`.
+ * @param {import('express').Response} res
+ */
 exports.getProductoById = async (req, res) => {
   try {
     const producto = await Producto.findById(req.params.id);
@@ -75,11 +107,16 @@ exports.getProductoById = async (req, res) => {
   }
 };
 
-// Crear producto
+/**
+ * Registra un nuevo producto verificando previamente la unicidad de su `codigo`
+ * y filtrando los campos aceptados por lista blanca.
+ *
+ * @param {import('express').Request} req - Datos del producto en `req.body`.
+ * @param {import('express').Response} res - Retorna 201 con el producto creado o 400 si el código ya existe.
+ */
 exports.createProducto = async (req, res) => {
   try {
 
-    // Verificar si ya existe un producto con el mismo código
     const existingProduct = await Producto.findOne({ codigo: req.body.codigo });
     if (existingProduct) {
       return res.status(400).json({ message: 'Ya existe un producto con este código' });
@@ -98,11 +135,16 @@ exports.createProducto = async (req, res) => {
   }
 };
 
-// Actualizar producto
+/**
+ * Actualiza un producto existente verificando que el nuevo `codigo` (si se envía)
+ * no colisione con otro documento y ejecutando validadores de Mongoose.
+ *
+ * @param {import('express').Request} req - Parámetro `id` y campos actualizables en `req.body`.
+ * @param {import('express').Response} res
+ */
 exports.updateProducto = async (req, res) => {
   try {
     
-    // Verificar si el código ya existe en otro producto
     if (req.body.codigo) {
       const existingProduct = await Producto.findOne({
         codigo: req.body.codigo,
@@ -130,7 +172,13 @@ exports.updateProducto = async (req, res) => {
   }
 };
 
-// Eliminar producto (soft delete)
+/**
+ * Desactiva lógicamente un producto (`activo: false`) para mantener consistencia
+ * en el historial de ventas sin eliminarlo físicamente de la colección.
+ *
+ * @param {import('express').Request} req - Parámetro `id`.
+ * @param {import('express').Response} res
+ */
 exports.deleteProducto = async (req, res) => {
   try {
     
@@ -150,7 +198,12 @@ exports.deleteProducto = async (req, res) => {
   }
 };
 
-// Actualizar stock
+/**
+ * Actualiza directamente el stock disponible de un producto validando que no sea negativo.
+ *
+ * @param {import('express').Request} req - Parámetro `id` y cuerpo `{ stock }`.
+ * @param {import('express').Response} res
+ */
 exports.updateStock = async (req, res) => {
   try {
     
@@ -176,7 +229,12 @@ exports.updateStock = async (req, res) => {
   }
 };
 
-// Activar/Desactivar producto
+/**
+ * Alterna el estado de disponibilidad (`activo`) de un producto en el catálogo.
+ *
+ * @param {import('express').Request} req - Parámetro `id` y cuerpo `{ activo }`.
+ * @param {import('express').Response} res
+ */
 exports.toggleActivo = async (req, res) => {
   try {
 

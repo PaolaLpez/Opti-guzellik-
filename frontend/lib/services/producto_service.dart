@@ -1,19 +1,31 @@
+/**
+ * @fileoverview Servicio HTTP para la gestión del catálogo e inventario de productos
+ * de Óptica Güzellik contra el recurso `/api/productos`.
+ */
+
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/productos/producto_model.dart';
 import '../utils/app_config.dart';
 
+/**
+ * Provee operaciones CRUD de [Producto], filtrado por categoría y ajuste directo de stock.
+ */
 class ProductoService {
   static String get baseUrl => '${AppConfig.apiBaseUrl}/productos';
   
-  // Obtener token de autenticación
+  /**
+   * Recupera el token JWT almacenado en [SharedPreferences].
+   */
   static Future<String?> _getToken() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString('token');
   }
 
-  // Obtener todos los productos
+  /**
+   * Obtiene el listado completo de productos activos (`GET /productos`).
+   */
   static Future<List<Producto>> getProductos() async {
     try {
       final token = await _getToken();
@@ -36,7 +48,9 @@ class ProductoService {
     }
   }
 
-  // Obtener productos por tipo
+  /**
+   * Obtiene los productos filtrados por categoría [tipo] (`GET /productos?tipo=...`).
+   */
   static Future<List<Producto>> getProductosPorTipo(String tipo) async {
     try {
       final token = await _getToken();
@@ -59,7 +73,9 @@ class ProductoService {
     }
   }
 
-  // Obtener producto por ID
+  /**
+   * Consulta el detalle de un producto específico por su [id] (`GET /productos/:id`).
+   */
   static Future<Producto> getProductoById(String id) async {
     try {
       final token = await _getToken();
@@ -82,7 +98,9 @@ class ProductoService {
     }
   }
 
-  // Crear producto
+  /**
+   * Registra un nuevo producto en inventario (`POST /productos`) con [productoData].
+   */
   static Future<Producto> createProducto(Map<String, dynamic> productoData) async {
     try {
       final token = await _getToken();
@@ -106,7 +124,9 @@ class ProductoService {
     }
   }
 
-  // Actualizar producto
+  /**
+   * Actualiza los datos de un producto existente identificado por [id] (`PUT /productos/:id`).
+   */
   static Future<Producto> updateProducto(String id, Map<String, dynamic> productoData) async {
     try {
       final token = await _getToken();
@@ -130,7 +150,9 @@ class ProductoService {
     }
   }
 
-  // Eliminar producto (soft delete)
+  /**
+   * Realiza una baja lógica (soft delete) del producto [id] (`DELETE /productos/:id`).
+   */
   static Future<void> deleteProducto(String id) async {
     try {
       final token = await _getToken();
@@ -149,7 +171,10 @@ class ProductoService {
     }
   }
 
-  // Actualizar stock
+  /**
+   * Ajusta directamente las existencias del producto [id] al valor [nuevoStock]
+   * mediante `PATCH /productos/:id/stock`.
+   */
   static Future<Producto> updateStock(String id, int nuevoStock) async {
     try {
       final token = await _getToken();

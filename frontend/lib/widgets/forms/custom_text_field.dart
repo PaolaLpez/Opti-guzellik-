@@ -1,6 +1,15 @@
+/**
+ * @fileoverview Campo de texto estandarizado para formularios de Óptica Güzellik.
+ * Encapsula [TextFormField] con etiqueta externa, iconos de prefijo/sufijo interactivos,
+ * estilos consistentes de foco/error y soporte para texto oculto o multilínea.
+ */
 import 'package:flutter/material.dart';
 import '../../utils/colors.dart';
 
+/**
+ * Campo de entrada reutilizable para formularios de pacientes, productos y autenticación.
+ * Expone control directo vía [controller], validación vía [validator] y estado editable ([enabled]).
+ */
 class CustomTextField extends StatelessWidget {
   final TextEditingController controller;
   final String label;

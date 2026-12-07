@@ -1,4 +1,8 @@
-// lib/screens/empleado/clientes/lista_clientes_empleado.dart
+/**
+ * @fileoverview Pantalla de listado de clientes para el módulo de empleados en Óptica Güzellik.
+ * Permite consultar pacientes activos, filtrarlos en tiempo real por nombre o teléfono,
+ * iniciar contacto vía WhatsApp, abrir su ficha de detalle y registrar nuevos clientes.
+ */
 import 'package:flutter/material.dart';
 import '../../../utils/colors.dart';
 import '../../../services/paciente_service.dart';
@@ -8,6 +12,11 @@ import '../../../widgets/forms/form_card.dart';
 import '../../admin/pacientes/paciente_detalle_screen.dart'; // ← Usar el detalle del admin
 import 'registro_cliente_empleado.dart';
 
+/**
+ * Pantalla principal del directorio de clientes disponible para el rol empleado.
+ * Consume [PacienteService] y reutiliza [PacienteDetalleScreen] para inspeccionar
+ * el historial clínico y de compras de cada cliente.
+ */
 class ListaClientesEmpleado extends StatefulWidget {
   @override
   _ListaClientesEmpleadoState createState() => _ListaClientesEmpleadoState();
@@ -25,6 +34,9 @@ class _ListaClientesEmpleadoState extends State<ListaClientesEmpleado> {
     _cargarClientes();
   }
 
+  /**
+   * Obtiene la lista actualizada de pacientes desde el backend y actualiza el estado de carga.
+   */
   Future<void> _cargarClientes() async {
     setState(() {
       _isLoading = true;
@@ -45,6 +57,10 @@ class _ListaClientesEmpleadoState extends State<ListaClientesEmpleado> {
     }
   }
 
+  /**
+   * Retorna únicamente los clientes activos que coinciden con [_searchQuery]
+   * por nombre (insensible a mayúsculas) o número telefónico.
+   */
   List<Paciente> get _clientesFiltrados {
     var resultados = _clientes.where((c) => c.activo).toList();
     if (_searchQuery.isEmpty) return resultados;
@@ -54,6 +70,10 @@ class _ListaClientesEmpleadoState extends State<ListaClientesEmpleado> {
     }).toList();
   }
 
+  /**
+   * Navega a [PacienteDetalleScreen] para el [cliente] seleccionado y recarga
+   * el listado si la pantalla de detalle reporta modificaciones (`result == true`).
+   */
   void _verDetalle(Paciente cliente) async {
     final result = await Navigator.push(
       context,
@@ -182,6 +202,10 @@ class _ListaClientesEmpleadoState extends State<ListaClientesEmpleado> {
     );
   }
 
+  /**
+   * Construye la tarjeta visual de un [cliente] con su inicial, teléfono,
+   * resumen de consultas/compras y botón de contacto directo por WhatsApp.
+   */
   Widget _buildClienteCard(Paciente cliente) {
     return Padding(
       padding: EdgeInsets.only(bottom: 12),

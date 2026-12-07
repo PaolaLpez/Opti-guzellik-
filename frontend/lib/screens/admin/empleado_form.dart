@@ -1,9 +1,19 @@
+/**
+ * @fileoverview Formulario de alta y edición de empleados para Óptica Güzellik.
+ * Permite crear usuarios del sistema con rol (`admin` o `empleado`), actualizar sus
+ * datos de contacto y restablecer contraseñas de forma controlada en modo edición.
+ */
+
 import 'package:flutter/material.dart';
 import '../../utils/colors.dart';
 import '../../services/empleado_service.dart';
 import '../../models/empleado.dart';
 import '../../widgets/forms/index.dart';
 
+/**
+ * Pantalla de formulario para crear un nuevo [Empleado] o editar uno existente.
+ * Si [empleado] es nulo opera en modo creación; de lo contrario en modo edición.
+ */
 class EmpleadoForm extends StatefulWidget {
   final Empleado? empleado;
 
@@ -13,6 +23,7 @@ class EmpleadoForm extends StatefulWidget {
   _EmpleadoFormState createState() => _EmpleadoFormState();
 }
 
+/** Estado de [EmpleadoForm] encargado de validaciones y envío al servicio de empleados. */
 class _EmpleadoFormState extends State<EmpleadoForm> {
   final _formKey = GlobalKey<FormState>();
   final _nombreController = TextEditingController();
@@ -28,6 +39,10 @@ class _EmpleadoFormState extends State<EmpleadoForm> {
   bool _obscureConfirmPassword = true;
   bool _restablecerPassword = false;
 
+  /**
+   * Valida la política mínima de contraseñas: al menos 8 caracteres combinando
+   * letras y números.
+   */
   String? _validarPassword(String? value) {
     if (value == null || value.isEmpty) {
       return 'La contraseña es requerida';
@@ -66,6 +81,11 @@ class _EmpleadoFormState extends State<EmpleadoForm> {
     super.dispose();
   }
 
+  /**
+   * Valida el formulario y persiste el empleado vía [EmpleadoService].
+   * Solo incluye el campo `password` al crear o cuando el administrador marca
+   * explícitamente el restablecimiento en modo edición. Retorna `true` al hacer pop.
+   */
   Future<void> _guardarEmpleado() async {
     if (!_formKey.currentState!.validate()) return;
 

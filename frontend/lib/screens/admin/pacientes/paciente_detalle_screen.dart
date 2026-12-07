@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Pantalla de expediente integral del paciente para Óptica Güzellik.
+ * Presenta tres pestañas: información general y estadísticas, historial clínico de
+ * consultas/revisiones y compras realizadas (con cambio de estado, registro de abonos
+ * e impresión de tickets).
+ */
+
 import 'package:flutter/material.dart';
 import '../../../utils/colors.dart';
 import '../../../services/paciente_service.dart';
@@ -11,6 +18,10 @@ import '../../../utils/venta_estados.dart';
 import 'editar_paciente_form.dart';
 import '../../../utils/whatsapp_helper.dart';
 
+/**
+ * Vista detallada del [paciente] con acceso a edición, eliminación, contacto
+ * por WhatsApp, nuevas revisiones clínicas y gestión de sus compras.
+ */
 class PacienteDetalleScreen extends StatefulWidget {
   final Paciente paciente;
 
@@ -20,6 +31,7 @@ class PacienteDetalleScreen extends StatefulWidget {
   _PacienteDetalleScreenState createState() => _PacienteDetalleScreenState();
 }
 
+/** Estado de [PacienteDetalleScreen] que coordina pestañas, recarga y acciones del expediente. */
 class _PacienteDetalleScreenState extends State<PacienteDetalleScreen> {
   int _selectedTab = 0;
   late Paciente _paciente;
@@ -375,6 +387,10 @@ class _PacienteDetalleScreenState extends State<PacienteDetalleScreen> {
     );
   }
 
+  /**
+   * Recupera el detalle de cada venta asociada al paciente desde [VentaService.getVentaById]
+   * y las ordena cronológicamente de la más reciente a la más antigua.
+   */
   Future<List<Venta>> _cargarVentas() async {
     List<Venta> ventas = [];
     for (final ventaId in _paciente.ventas) {
@@ -563,6 +579,10 @@ class _PacienteDetalleScreenState extends State<PacienteDetalleScreen> {
     );
   }
 
+  /**
+   * Abre un modal inferior con el detalle completo de la [venta] (información,
+   * productos, pagos, historial de abonos y estados) y controles de estado/ticket.
+   */
   void _mostrarDetalleVenta(Venta venta) {
     showModalBottomSheet(
       context: context,
@@ -1264,6 +1284,7 @@ class _PacienteDetalleScreenState extends State<PacienteDetalleScreen> {
     }
   }
 
+  /** Abre [RegistroAbonoDialog] para registrar un pago parcial sobre el saldo pendiente de [venta]. */
   void _mostrarDialogoAbono(Venta venta) {
     showDialog(
       context: context,
@@ -1277,7 +1298,7 @@ class _PacienteDetalleScreenState extends State<PacienteDetalleScreen> {
     );
   }
 
-  // Función para imprimir ticket
+  /** Genera e imprime/exporta el ticket de la [venta] mediante [ExportService.generarTicket]. */
   Future<void> _imprimirTicket(Venta venta) async {
     try {
       await ExportService.generarTicket(
@@ -1658,6 +1679,10 @@ class _PacienteDetalleScreenState extends State<PacienteDetalleScreen> {
     );
   }
 
+  /**
+   * Navega a [ConsultaRevisionForm] infiriendo el tipo de paciente desde su
+   * historial previo y recarga el expediente si se guardó la revisión.
+   */
   void _nuevaRevision() async {
     String tipoPaciente = 'adulto';
     
@@ -1680,6 +1705,7 @@ class _PacienteDetalleScreenState extends State<PacienteDetalleScreen> {
     }
   }
 
+  /** Abre [EditarPacienteForm] y recarga los datos si se guardaron cambios. */
   Future<void> _editarPaciente() async {
     final result = await Navigator.push(
       context,
@@ -1692,6 +1718,7 @@ class _PacienteDetalleScreenState extends State<PacienteDetalleScreen> {
     }
   }
 
+  /** Solicita confirmación y elimina el paciente en el backend vía [PacienteService.deletePaciente]. */
   Future<void> _eliminarPaciente() async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -1735,6 +1762,10 @@ class _PacienteDetalleScreenState extends State<PacienteDetalleScreen> {
     }
   }
 
+  /**
+   * Sincroniza nuevamente el estado de [_paciente] desde [PacienteService.getPacienteById]
+   * y gestiona la redirección en caso de sesión expirada.
+   */
   Future<void> _recargarPaciente() async {
     try {
       final pacienteActualizado = await PacienteService.getPacienteById(_paciente.id);

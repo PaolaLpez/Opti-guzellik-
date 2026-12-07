@@ -1,9 +1,8 @@
-// [OP-07] Gesti髇 y registro de productos con atributos 髉ticos (CRUD)
-// Criterios de Aceptaci髇:
-// 1. Formulario adaptativo seg鷑 el tipo (armaz髇: material, color, medidas; mica: tratamientos, material, serie).
-// 2. Control de precio de compra y precio de venta.
-// 3. Validaci髇 de c骴igo 鷑ico de producto y stock inicial.
-// 4. Desactivaci髇 l骻ica de productos para conservarlos en el historial de ventas.
+/**
+ * @fileoverview Formulario adaptativo CRUD para el cat谩logo de productos 贸pticos (OP-07).
+ * Soporta alta y edici贸n de armazones, micas, lentes de contacto y accesorios,
+ * cargando din谩micamente campos espec铆ficos, precios de costo/venta y control de stock.
+ */
 import 'package:flutter/material.dart';
 import '../../../utils/colors.dart';
 import '../../../services/producto_service.dart';
@@ -11,6 +10,10 @@ import '../../../models/productos/producto_model.dart';
 import '../../../widgets/forms/index.dart';
 import 'package:flutter/cupertino.dart';
 
+/**
+ * Pantalla de creaci贸n y edici贸n de productos del inventario.
+ * Si [producto] es proporcionado, inicializa el formulario en modo edici贸n.
+ */
 class ProductoForm extends StatefulWidget {
   final Producto? producto;
 
@@ -121,6 +124,10 @@ class _ProductoFormState extends State<ProductoForm> {
     }
   }
 
+  /**
+   * Obtiene del cat谩logo existente las combinaciones y atributos disponibles para micas
+   * con el fin de precargar selectores y agilizar la captura.
+   */
   Future<void> _cargarOpcionesMica() async {
     setState(() => _cargandoOpciones = true);
     try {
@@ -154,6 +161,10 @@ class _ProductoFormState extends State<ProductoForm> {
     }
   }
 
+  /**
+   * Obtiene del cat谩logo existente las opciones registradas para lentes de contacto
+   * (marcas, dise帽os, materiales y reemplazos) para poblar los selectores.
+   */
   Future<void> _cargarOpcionesLenteContacto() async {
     setState(() => _cargandoOpciones = true);
     try {
@@ -253,6 +264,10 @@ class _ProductoFormState extends State<ProductoForm> {
     }
   }
 
+  /**
+   * Hidrata los controladores de texto y selectores del formulario con los datos
+   * del producto recibido cuando la pantalla se abre en modo edici贸n.
+   */
   void _cargarDatosProducto() {
     final p = widget.producto!;
     
@@ -329,6 +344,11 @@ class _ProductoFormState extends State<ProductoForm> {
     super.dispose();
   }
 
+  /**
+   * Valida los campos obligatorios (c贸digo, nombre, precios y stock), arma el payload
+   * espec铆fico seg煤n el tipo de producto seleccionado y ejecuta creaci贸n o actualizaci贸n
+   * a trav茅s de [ProductoService].
+   */
   Future<void> _guardarProducto() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isLoading = true);

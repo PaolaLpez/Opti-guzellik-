@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Punto de entrada de la aplicación Flutter de Óptica Güzellik.
+ * Inicializa dependencias base, configura el tema visual y las rutas principales,
+ * aplica protección SafeArea para Android 15+ y gestiona la verificación inicial
+ * de sesión mediante la pantalla de arranque ([SplashScreen]).
+ */
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'utils/colors.dart';
@@ -5,18 +12,25 @@ import 'services/auth_service.dart';
 import 'utils/auth_storage.dart';
 import 'screens/login_screen.dart';
 import 'screens/admin/dashboard_admin.dart';
-import 'screens/empleado/dashboard_empleado.dart';  // ✅ Agregar esta línea
+import 'screens/empleado/dashboard_empleado.dart';
 
+/**
+ * Inicializa el enlace de widgets de Flutter y precalienta [SharedPreferences]
+ * antes de montar la aplicación raíz [MyApp].
+ */
 void main() async {
-  // Asegurar que WidgetsFlutterBinding esté inicializado
   WidgetsFlutterBinding.ensureInitialized();
   
-  // Inicializar SharedPreferences
   await SharedPreferences.getInstance();
   
   runApp(MyApp());
 }
 
+/**
+ * Widget raíz de la aplicación Óptica Güzellik.
+ * Define el esquema de colores corporativo, la navegación nombrada y un
+ * [SafeArea] inferior global para compatibilidad con pantallas edge-to-edge.
+ */
 class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -53,6 +67,10 @@ class MyApp extends StatelessWidget {
   }
 }
 
+/**
+ * Pantalla inicial de carga encargada de validar el token JWT almacenado
+ * y redirigir al usuario según su rol (`admin` o `empleado`) o al login.
+ */
 class SplashScreen extends StatefulWidget {
   @override
   _SplashScreenState createState() => _SplashScreenState();
@@ -65,6 +83,11 @@ class _SplashScreenState extends State<SplashScreen> {
     _verificarSesion();
   }
 
+  /**
+   * Comprueba si existe un token en [AuthStorage] y lo valida contra el backend
+   * mediante [AuthService.checkSession]. Si el token expiró o la petición falla,
+   * limpia la sesión local y redirige a [LoginScreen].
+   */
   Future<void> _verificarSesion() async {
     // Pequeña pausa para mostrar el splash
     await Future.delayed(Duration(seconds: 1));
